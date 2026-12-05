@@ -30,6 +30,7 @@ const carnet = () => window.carnet;
 let mode = 'starting';
 let flushing = null;
 let metaTimer = null;
+let edits = 0; // compteur de modifications locales, pour détecter celles faites pendant un pull
 
 let queue = [];
 try {
@@ -82,6 +83,7 @@ async function api(method, path, body) {
 /** Ajoute une opération ; une opération plus récente sur le même objet remplace l'ancienne. */
 function enqueue(op) {
   if (mode === 'off') return;
+  edits++;
   queue = queue.filter((o) => o.key !== op.key);
   queue.push(op);
   persistQueue();
@@ -127,12 +129,12 @@ function flush() {
   });
 }
 
-/** État local validé, ou null (synchro suspendue) s'il est invalide. */
-function localState() {
+/** État local validé, ou null s'il est invalide (synchro suspendue, sauf en mode silencieux). */
+function localState({ quiet = false } = {}) {
   try {
     return validate.normalizeState(carnet().getState());
   } catch {
-    suspend('Données de cet appareil illisibles pour la synchro.');
+    if (!quiet) suspend('Données de cet appareil illisibles pour la synchro.');
     return null;
   }
 }
@@ -151,17 +153,21 @@ window.carnetSync = {
   dropStock: (id) => enqueue({ key: 'stock:' + id, method: 'DELETE', path: '/stock/' + id }),
   pushMeta() {
     // Les notes changent à chaque frappe : on regroupe les envois.
+    if (mode === 'off') return;
+    edits++;
     clearTimeout(metaTimer);
     metaTimer = setTimeout(() => {
       metaTimer = null;
-      const state = localState();
+      const state = localState({ quiet: true });
       if (!state) return;
       const settings = Object.fromEntries(validate.SETTINGS_KEYS.map((k) => [k, state[k]]));
       enqueue({ key: 'meta', method: 'PUT', path: '/meta', body: settings });
     }, 800);
   },
   importAll(state) {
-    // Un import remplace tout : les opérations en attente deviennent inutiles.
+    // Un import remplace tout : les opérations en attente deviennent inutiles. Il
+    // relance une synchro suspendue (l'état a été validé par readBackup).
+    if (mode === 'suspended') mode = 'on';
     queue = [];
     enqueue({ key: 'import', method: 'POST', path: '/import', body: state });
   },
@@ -170,6 +176,7 @@ window.carnetSync = {
 /** Récupère l'état du serveur et l'applique si rien n'est en attente localement. */
 async function pull() {
   if (mode !== 'on' || (await flush()) !== 'ok' || busy()) return;
+  const editsBefore = edits;
   let server;
   try {
     server = validate.normalizeState(await api('GET', '/state'));
@@ -178,16 +185,24 @@ async function pull() {
     else setStatus('Hors ligne');
     return;
   }
-  // Une modification a pu être faite pendant la requête.
-  if (mode !== 'on' || busy()) return;
+  // Une modification a pu être faite (voire déjà envoyée) pendant la requête :
+  // l'état reçu est peut-être plus ancien qu'elle.
+  if (mode !== 'on' || busy() || edits !== editsBefore) return;
   const local = localState();
   if (!local) return;
-  // Serveur vidé (base réinitialisée…) : on repasse par la proposition d'envoi.
-  if (!validate.hasData(server) && validate.hasData(local)) return setupSync();
+  // Serveur vidé, ou appareil jamais rattaché : on repasse par setupSync (envoi ou fusion).
+  const unsynced = !localStorage.getItem(SYNCED_KEY);
+  if (validate.hasData(local) && (!validate.hasData(server) || unsynced)) return start();
   applyServerState(server);
 }
 
 async function setupSync() {
+  // Les modifications en attente sont des intentions de l'utilisateur : on les envoie
+  // avant de comparer l'appareil au serveur (rien n'est appliqué localement ici).
+  if (queue.length) {
+    mode = 'on';
+    if ((await flush()) !== 'ok') return;
+  }
   let server;
   try {
     server = validate.normalizeState(await api('GET', '/state'));
@@ -219,21 +234,24 @@ async function setupSync() {
   }
 
   if (validate.hasData(local) && !localStorage.getItem(SYNCED_KEY)) {
+    const { state, added } = validate.mergeStates(server, local);
+    const additions = added.sales.length + added.stock.length + (added.notes ? 1 : 0);
+    // Rien à ajouter (ex. appareil déjà synchronisé avant l'existence du marqueur) :
+    // on s'aligne sur le serveur sans poser de question.
     if (
+      additions > 0 &&
       !confirm(
         `Cet appareil contient ${summary} jamais synchronisés, et le serveur a déjà des données. ` +
           'Les fusionner ? (rien n’est supprimé ; pour une même vente, la version du serveur est gardée)',
       )
     )
       return stayLocal();
-    const { state, added } = validate.mergeStates(server, local);
-    queue = []; // la fusion remplace les modifications locales en attente
     mode = 'on';
     applyServerState(state);
+    if (!additions) return;
     added.sales.forEach(window.carnetSync.pushSale);
     added.stock.forEach(window.carnetSync.pushStock);
     if (added.notes) window.carnetSync.pushMeta();
-    persistQueue();
     return carnet().toast(
       `Fusion : ${added.sales.length} vente(s) et ${added.stock.length} achat(s) ajoutés`,
     );

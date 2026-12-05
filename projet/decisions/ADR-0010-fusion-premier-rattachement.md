@@ -32,7 +32,9 @@ Un carnet local non vide (ventes, stock ou notes) n'est jamais remplacé sans ac
 
 - [[ADR-0006-synchro-hors-ligne]] reste valable. La règle « dernière écriture gagne » s'applique une fois l'appareil rattaché.
 - Après une fusion, une modification locale d'une vente qui existe aussi sur le serveur est perdue au profit de la version du serveur.
-- Une synchro suspendue ne repart qu'après correction. Restaurer une sauvegarde valide la relance.
+- Une synchro suspendue ne repart qu'après correction. Restaurer une sauvegarde valide la relance immédiatement.
+- Les modifications en attente sont envoyées avant la comparaison avec le serveur. Si la fusion n'ajoute rien (par exemple un appareil synchronisé avant l'existence du marqueur), l'appareil s'aligne sans poser de question.
+- Limite : un appareil resté longtemps hors ligne et jamais rattaché peut, s'il accepte la fusion, faire réapparaître une vente supprimée entre-temps sur un autre appareil.
 
 ## Alternatives écartées
 

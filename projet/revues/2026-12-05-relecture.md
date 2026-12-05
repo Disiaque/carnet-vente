@@ -64,4 +64,10 @@ Les 27 constats ont été corrigés le jour même sur la branche `fix/relecture-
 - Pour la synchro, la décision prise est [[ADR-0010-fusion-premier-rattachement]] : fusion au premier rattachement d'un appareil, et suspension de la synchro plutôt qu'écrasement.
 - Les cinq scénarios de perte de données sont vérifiés par un test navigateur de bout en bout.
 - La base de tests passe de 17 à 21 tests.
+- Une contre-relecture de la synchro (agent `relecteur-coherence`, sur le diff) a trouvé 5 points de plus dans ces corrections. Ils sont tous corrigés et vérifiés par 3 nouveaux scénarios navigateur :
+  - appareils synchronisés avant le marqueur ;
+  - relance après restauration ;
+  - modification envoyée pendant un `pull` ;
+  - mode `off` respecté par `pushMeta` ;
+  - `pull` qui passe par `start()`.
 - `public/index.html` garde ses propres valeurs par défaut pour `S`. C'est un script classique qui doit fonctionner avant le chargement du module de validation (ADR-0001). Les autres doublons de valeurs par défaut ont disparu.
