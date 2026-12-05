@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Carnet">
+<title>Carnet de ventes</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9ecef;--card:#fff;--line:#d3d9e0;--tx:#161c24;--mu:#5d6978;--ac:#c76a12;--acx:#fff;--ok:#12805c;--ko:#c0392b;--in:#f2f4f7;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161d;--card:#18212b;--line:#2a3643;--tx:#e7ebf0;--mu:#8b98a8;--ac:#e8903a;--acx:#1a1206;--ok:#3ecf8e;--ko:#ff7b6b;--in:#0e141a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10161d;--card:#18212b;--line:#2a3643;--tx:#e7ebf0;--mu:#8b98a8;--ac:#e8903a;--acx:#1a1206;--ok:#3ecf8e;--ko:#ff7b6b;--in:#0e141a;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.4 Barlow,system-ui,-apple-system,Segoe UI,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,.num,.tabs button{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:14px 14px 96px}
+header{display:flex;align-items:center;justify-content:space-between;padding:6px 0 14px}
+h1{margin:0;font-size:26px;letter-spacing:.2px}
+.sub{color:var(--mu);font-size:14px}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+.tabs button{flex:1;background:none;border:0;color:var(--mu);font-size:17px;font-weight:600;padding:10px 4px;border-radius:8px}
+.tabs button.on{color:var(--ac);background:var(--in)}
+.hero{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--ac);border-radius:10px;padding:14px 16px;margin-bottom:12px;display:flex;gap:18px;flex-wrap:wrap}
+.hero div{min-width:110px}
+.hero b{display:block;font-size:30px;line-height:1.1}
+.hero span{color:var(--mu);font-size:14px}
+.pos{color:var(--ok)}.neg{color:var(--ko)}
+.row{display:flex;gap:8px;margin-bottom:12px}
+input,select,textarea{width:100%;background:var(--in);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:11px 12px;font:inherit;font-size:16px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+label{display:block;font-size:14px;color:var(--mu);margin:0 0 4px}
+.btn{background:var(--ac);color:var(--acx);border:0;border-radius:8px;padding:12px 16px;font:600 16px Barlow,sans-serif}
+.btn.g{background:var(--in);color:var(--tx);border:1px solid var(--line)}
+.btn.d{background:none;color:var(--ko);border:1px solid var(--ko)}
+.list{display:grid;gap:8px}
+.sale{display:flex;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;width:100%;text-align:left;color:inherit;font:inherit}
+.sale .t{font-weight:600;font-size:17px}
+.sale .m{color:var(--mu);font-size:14px}
+.sale .r{text-align:right;white-space:nowrap}
+.sale .r b{font-size:21px;font-family:"Barlow Semi Condensed",sans-serif}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:5px;padding:1px 7px;background:var(--in);border:1px solid var(--line);color:var(--ac);margin-right:6px}
+.fab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;border:0;background:var(--ac);color:var(--acx);font-size:34px;line-height:1;z-index:6;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.modal.open{display:flex}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:94%;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.sheet h2{margin:0 0 12px;font-size:22px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid .full{grid-column:1/-1}
+.prev{background:var(--in);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0;display:flex;justify-content:space-between;align-items:center}
+.prev b{font-size:26px;font-family:"Barlow Semi Condensed",sans-serif}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 8px;font-size:19px}
+.bar{display:flex;align-items:center;gap:10px;margin:8px 0}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--ac);min-width:3px}
+.bar span{min-width:84px}
+.paper{min-height:230px;font-family:Barlow,sans-serif;line-height:1.7;background-image:repeating-linear-gradient(transparent,transparent 26px,var(--line) 27px)}
+.nl{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)}
+.empty{text-align:center;color:var(--mu);padding:34px 10px}
+.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:20px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+.toast.on{opacity:1}
+.hide{display:none}
+@media(min-width:700px){.list{grid-template-columns:1fr 1fr}.modal{align-items:center}.sheet{border-radius:16px}.tabs{max-width:420px;left:50%;right:auto;transform:translateX(-50%);border-radius:12px 12px 0 0;border:1px solid var(--line);width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div><h1>Carnet de ventes</h1><div class="sub"><span id="sub"></span><span id="sync"></span></div></div><button class="btn g" id="theme" aria-label="Changer de thème">☾</button></header>
+
+  <section id="v-ventes">
+    <div class="hero" id="hero"></div>
+    <div class="row"><input id="q" type="search" placeholder="Rechercher une pièce, un nom, un suivi…"><select id="fs" style="max-width:170px"><option value="">Tout</option><option>eBay</option><option>LBC</option><option>Facebook</option><option>À expédier</option><option>Expédié</option><option>Livré</option><option>Virement attendu</option><option>Achat manquant</option></select></div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <section id="v-notes" class="hide">
+    <div class="card">
+      <h2>Feuille libre</h2>
+      <div class="sub" style="margin-bottom:8px">Brouillon rapide : une vente par ligne, par exemple <i>2 € BE Monaco 2025 15 40</i>. Les deux derniers nombres sont lus comme prix d’achat puis prix de vente. Le bouton en bas crée les vraies ventes, sans tout ressaisir.</div>
+      <textarea id="notes" class="paper" spellcheck="false" placeholder="2 € BE Monaco 2025 15 40&#10;Lot 10 pièces 1,5 € 12 30"></textarea><button class="btn" id="imp" style="margin-top:10px">Transformer en ventes</button>
+    </div>
+    <div class="card" id="nres"></div>
+  </section>
+
+  <section id="v-stock" class="hide"><div class="hero" id="shero"></div><div class="row"><button class="btn" id="sadd" style="flex:1">Ajouter un achat</button></div><div class="list" id="slist"></div></section>
+
+  <section id="v-bilan" class="hide">
+    <div id="bilan"></div>
+    <div class="card">
+      <h2>Commissions des sites</h2>
+      <div class="sub" style="margin-bottom:8px">Pourcentage retiré du prix de vente (laisse 0 si aucun). Il est déduit automatiquement du bénéfice.</div>
+      <div class="grid"><div><label>eBay %</label><input id="fe" type="number" step="0.1" inputmode="decimal"></div><div><label>LBC %</label><input id="fl" type="number" step="0.1" inputmode="decimal"></div><div><label>Facebook %</label><input id="ff" type="number" step="0.1" inputmode="decimal"></div></div><div style="margin-top:10px"><label>Arrondi des FDP facturés (au-dessus du port réel)</label><select id="rnd"><option value="0">Aucun</option><option value="0.5">Au 0,50 € supérieur</option><option value="1">À l’euro supérieur</option></select></div>
+    </div>
+    <div class="card">
+      <h2>Données</h2>
+      <div class="sub" style="margin-bottom:10px">Tout est enregistré sur cet appareil. Copie la sauvegarde pour passer de l’iPhone au PC.</div>
+      <div class="row" style="flex-wrap:wrap"><button class="btn g" id="xcsv">Copier pour Excel</button><button class="btn g" id="xjson">Copier la sauvegarde</button><button class="btn g" id="xin">Restaurer</button></div>
+    </div>
+  </section>
+</div>
+
+<button class="fab" id="add" aria-label="Ajouter une vente">+</button>
+<nav class="tabs"><button data-t="ventes" class="on">Ventes</button><button data-t="notes">Feuille</button><button data-t="stock">Stock</button><button data-t="bilan">Bilan</button></nav>
+
+<div class="modal" id="modal"><div class="sheet">
+  <h2 id="mt">Nouvelle vente</h2>
+  <div class="grid">
+    <div><label>Date</label><input id="date" type="date"></div>
+    <div><label>Site</label><select id="site"><option>eBay</option><option>LBC</option><option>Facebook</option></select></div>
+    <div class="full"><label>Dénomination</label><input id="piece" list="dl-p" autocomplete="off" placeholder="Ex. 2 € BE Monaco 2025"></div><select id="lot" class="hide"><option value="0">0</option><option value="1">1</option></select><div class="full"><label>Nombre de pièces (1 = à l’unité, plus = lot)</label><input id="qte" type="number" min="1" inputmode="numeric"></div>
+    <div class="full"><label>Acheteur (facultatif)</label><input id="nom" autocomplete="off"></div>
+    <div><label>Pays acheteur</label><input id="pays" list="dl-c" autocomplete="off"></div>
+    <div><label>N° de suivi (facultatif)</label><input id="suivi" autocapitalize="characters" autocomplete="off"></div>
+    <div><label>Prix d’achat (€), peut venir plus tard</label><input id="achat" type="number" step="0.01" inputmode="decimal"></div>
+    <div><label>Port réel payé à La Poste (€)</label><input id="port" type="number" step="0.01" inputmode="decimal"></div>
+    <div><label>FDP facturés à l’acheteur (€)</label><input id="fdp" type="number" step="0.01" inputmode="decimal"></div><div class="full" id="chips" style="display:flex;gap:6px;flex-wrap:wrap"></div><div class="full"><label>Lot du stock (facultatif)</label><select id="stk"></select></div><div><label>Lot acheté : prix (€)</label><input id="lotp" type="number" step="0.01" inputmode="decimal"></div><div><label>Lot acheté : nb de pièces</label><input id="lotn" type="number" min="1" inputmode="numeric"></div><div class="full sub" id="lotc"></div><div class="full"><label>Prix total port inclus (€)</label><input id="vente" type="number" step="0.01" inputmode="decimal"></div><div><label>Statut du colis</label><select id="statut"><option>À expédier</option><option>Expédié</option><option>Livré</option></select></div><div><label>Virement eBay reçu (€)</label><input id="virmt" type="number" step="0.01" inputmode="decimal" placeholder="Vide = en attente"></div>
+  </div>
+  <div class="prev"><div><div class="sub">Bénéfice</div><div class="sub" id="pdet"></div></div><b id="pval">0,00 €</b></div>
+  <div class="row"><button class="btn" id="save" style="flex:1">Enregistrer</button><button class="btn g" id="cancel">Fermer</button></div>
+  <div class="row"><button class="btn g hide" id="track" style="flex:1">Suivre le colis</button><button class="btn d hide" id="del">Supprimer</button></div>
+</div></div>
+<div class="modal" id="smodal"><div class="sheet"><h2 id="smt">Nouvel achat</h2><div class="grid"><div><label>Date</label><input id="sdate" type="date"></div><div><label>Nombre de pièces</label><input id="sqte" type="number" min="1" inputmode="numeric"></div><div class="full"><label>Désignation</label><input id="spiece" list="dl-p" autocomplete="off" placeholder="Ex. lot 2 € BU 2024"></div><div class="full"><label>Prix total payé (€)</label><input id="sprix" type="number" step="0.01" inputmode="decimal"></div><div class="full"><label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="smix" style="width:auto"> Lot mélangé (pièces différentes, revendues une par une)</label></div></div><div class="sub" id="sinfo" style="margin:10px 0"></div><div class="row"><button class="btn" id="ssave" style="flex:1">Enregistrer</button><button class="btn g" id="scancel">Fermer</button></div><div class="row"><button class="btn d hide" id="sdel">Supprimer</button></div></div></div>
+<datalist id="dl-p"></datalist>
+<datalist id="dl-c"><option>France</option><option>Belgique</option><option>Allemagne</option><option>Espagne</option><option>Italie</option><option>Suisse</option><option>Royaume-Uni</option><option>Pays-Bas</option><option>Portugal</option><option>Luxembourg</option><option>Canada</option><option>États-Unis</option></datalist>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s), K="carnet-ventes-v1";
+let S={sales:[],stock:[],notes:"",fees:{eBay:0,LBC:0,Facebook:0},lastCountry:"France"}, editId=null;
+try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const n=v=>{const x=parseFloat(String(v).replace(",","."));return isNaN(x)?0:x};
+const eur=v=>v.toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fee=(site,v)=>v*(n(S.fees[site])/100);
+const net=s=>s.virmt>0?s.virmt:s.vente-fee(s.site,s.vente);
+const profit=s=>net(s)-s.achat-s.port;
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const fd=d=>d?d.split("-").reverse().join("/"):"";
+const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)};
+const sg=v=>`<span class="${v>=0?"pos":"neg"}">${v>0?"+":""}${eur(v)}</span>`;
+
+function renderList(){
+  const q=$("#q").value.toLowerCase(), f=$("#fs").value;
+  const num={};[...S.sales].sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id).forEach((s,i)=>num[s.id]=i+1);const arr=S.sales.filter(s=>(!f||s.site===f||s.statut===f||(f==="Virement attendu"&&!(s.virmt>0))||(f==="Achat manquant"&&!(s.achat>0)))&&(!q||[s.piece,s.nom,s.suivi,s.pays].join(" ").toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  $("#list").innerHTML=arr.length?arr.map(s=>`<button class="sale" data-id="${s.id}"><div><div class="t">N°${num[s.id]} · ${esc(s.piece)||"Sans nom"}</div><div class="m"><span class="tag">${esc(s.site)}</span><span class="tag">${esc(s.statut||"À expédier")}</span>${s.lot==="1"?`<span class="tag">Lot ×${s.qte||1}</span>`:""}${s.achat>0?"":`<span class="tag" style="color:var(--ko)">achat ?</span>`}${fd(s.date)} · ${esc(s.nom)||"—"}${s.pays?" · "+esc(s.pays):""}</div></div><div class="r"><b>${sg(profit(s))}</b><div class="m">${s.qte>1?eur(profit(s)/s.qte)+"/pièce · ":""}vendu ${eur(s.vente)} · ${s.virmt>0?"reçu":"virement attendu"}</div></div></button>`).join(""):`<div class="empty">${S.sales.length?"Aucun résultat.":"Aucune vente pour l’instant.<br>Appuie sur + pour ajouter la première."}</div>`;
+  const tot=S.sales.reduce((a,s)=>a+profit(s),0), m=today().slice(0,7), mo=S.sales.filter(s=>s.date.startsWith(m)).reduce((a,s)=>a+profit(s),0);
+  $("#hero").innerHTML=`<div><span>Bénéfice total</span><b class="num">${sg(tot)}</b></div><div><span>Ce mois-ci</span><b class="num">${sg(mo)}</b></div><div><span>Ventes</span><b class="num">${S.sales.length}</b></div><div><span>Virements à recevoir</span><b class="num">${eur(S.sales.filter(s=>!(s.virmt>0)).reduce((a,s)=>a+s.vente,0))}</b></div>`;
+  $("#sub").textContent=S.sales.length+" vente"+(S.sales.length>1?"s":"")+" enregistrée"+(S.sales.length>1?"s":"");
+  $("#dl-p").innerHTML=[...new Set(S.sales.map(s=>s.piece).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join("");
+}
+function renderNotes(){
+  let tot=0,html="";
+  S.notes.split("\n").forEach(l=>{const m=l.match(/\d+(?:[.,]\d+)?/g);if(m&&m.length>=2){const a=n(m[m.length-2]),v=n(m[m.length-1]),p=v-a;tot+=p;html+=`<div class="nl"><span>${esc(l.replace(/\s*\d+(?:[.,]\d+)?\s*$/,"").replace(/\s*\d+(?:[.,]\d+)?\s*$/,"")||"Ligne")}</span><b>${sg(p)}</b></div>`}});
+  $("#nres").innerHTML=html?`<h2>Bénéfices calculés</h2>${html}<div class="nl"><b>Total</b><b class="num" style="font-size:22px">${sg(tot)}</b></div>`:`<div class="empty">Les bénéfices s’affichent ici dès que tu écris une ligne avec deux prix.</div>`;
+}
+function renderBilanOld(){
+  const A=S.sales; if(!A.length){$("#bilan").innerHTML=`<div class="card empty">Le bilan apparaîtra avec tes premières ventes.</div>`;return}
+  const ca=A.reduce((a,s)=>a+s.vente,0), tot=A.reduce((a,s)=>a+profit(s),0);
+  const by={};A.forEach(s=>{by[s.site]=(by[s.site]||0)+profit(s)});
+  const mx=Math.max(...Object.values(by).map(Math.abs),1);
+  const mm={};A.forEach(s=>{const k=s.date.slice(0,7);mm[k]=(mm[k]||0)+profit(s)});
+  const ms=Object.keys(mm).sort().reverse().slice(0,6);
+  $("#bilan").innerHTML=`<div class="card"><h2>Résumé</h2><div class="nl"><span>Chiffre d’affaires</span><b>${eur(ca)}</b></div><div class="nl"><span>Bénéfice total</span><b>${sg(tot)}</b></div><div class="nl"><span>Bénéfice moyen par vente</span><b>${sg(tot/A.length)}</b></div><div class="nl"><span>Marge</span><b>${ca?(tot/ca*100).toFixed(1).replace(".",","):0} %</b></div></div>
+  <div class="card"><h2>Par site</h2>${Object.entries(by).map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><i style="width:${Math.abs(v)/mx*55}%"></i><b>${sg(v)}</b></div>`).join("")}</div>
+  <div class="card"><h2>Par mois</h2>${ms.map(k=>`<div class="nl"><span>${k.split("-").reverse().join("/")}</span><b>${sg(mm[k])}</b></div>`).join("")}</div>`;
+}
+function calc(){
+  const s=cur();const p=profit(s);$("#pval").innerHTML=sg(p)+(s.qte>1?`<small style="display:block;font-size:14px;font-weight:500;text-align:right">${eur(p/s.qte)} par pièce</small>`:"");
+  $("#pdet").textContent=(s.virmt>0?"reçu "+eur(s.virmt)+" (frais eBay "+eur(s.vente-s.virmt)+")":"vente "+eur(s.vente)+(fee(s.site,s.vente)?" − "+eur(fee(s.site,s.vente))+" comm.":""))+" − achat "+eur(s.achat)+" − port "+eur(s.port);
+}
+function cur(){return{id:editId||Date.now(),date:$("#date").value||today(),site:$("#site").value,piece:$("#piece").value.trim(),nom:$("#nom").value.trim(),pays:$("#pays").value.trim(),suivi:$("#suivi").value.trim().toUpperCase(),achat:n($("#achat").value),port:n($("#port").value),vente:n($("#vente").value),statut:$("#statut").value,virmt:n($("#virmt").value),fdp:n($("#fdp").value),stk:+$("#stk").value||"",lot:(parseInt($("#qte").value)||1)>1?"1":"0",qte:Math.max(1,parseInt($("#qte").value)||1)}}
+function openForm(id){
+  editId=id||null;const s=S.sales.find(x=>x.id===id)||{date:today(),site:"eBay",pays:S.lastCountry,piece:"",nom:"",suivi:"",achat:"",port:"",vente:"",statut:"À expédier",virmt:"",lot:"0",qte:1};
+  $("#mt").textContent=id?"Modifier la vente":"Nouvelle vente";
+  ["date","site","piece","nom","pays","suivi","achat","port","vente","statut","virmt","lot","qte","fdp"].forEach(k=>$("#"+k).value=s[k]||(k==="statut"?"À expédier":k==="qte"?1:k==="lot"?"0":""));
+  fillStk(s.stk);fillChips();$("#lotp").value="";$("#lotn").value="";$("#lotc").textContent="";$("#del").classList.toggle("hide",!id);$("#track").classList.toggle("hide",!s.suivi);
+  $("#modal").classList.add("open");calc();
+}
+const close=()=>$("#modal").classList.remove("open");
+$("#add").onclick=()=>openForm();$("#cancel").onclick=close;
+$("#modal").onclick=e=>{if(e.target.id==="modal")close()};
+$("#list").onclick=e=>{const b=e.target.closest(".sale");if(b)openForm(+b.dataset.id)};
+document.querySelectorAll("#modal input,#modal select").forEach(i=>i.addEventListener("input",()=>{calc();$("#track").classList.toggle("hide",!$("#suivi").value)}));
+// Automatisation : le type de pièce déjà connu pré-remplit le prix d'achat et le port de la dernière vente identique
+$("#piece").addEventListener("change",()=>{if(editId)return;const p=$("#piece").value.trim().toLowerCase();const l=[...S.sales].reverse().find(s=>s.piece.toLowerCase()===p);if(l){if(!$("#achat").value)$("#achat").value=l.achat;if(!$("#port").value)$("#port").value=l.port;calc()}});
+// Automatisation : le prix de vente moins le port se calcule seul ; le suivi ouvre le site de suivi
+$("#track").onclick=()=>window.open("https://t.17track.net/fr#nums="+encodeURIComponent($("#suivi").value),"_blank");
+$("#save").onclick=()=>{const s=cur();if(!s.piece&&!s.vente){toast("Ajoute au moins une pièce et un prix");return}
+  const i=S.sales.findIndex(x=>x.id===s.id);i>=0?S.sales[i]=s:S.sales.push(s);S.lastCountry=s.pays||S.lastCountry;save();pushSale(s);pushMeta();close();renderAll();toast("Enregistré")};
+$("#del").onclick=()=>{if(confirm("Supprimer cette vente ?")){dropSale(editId);S.sales=S.sales.filter(x=>x.id!==editId);save();close();renderAll();toast("Supprimé")}};
+$("#q").oninput=renderList;$("#fs").onchange=renderList;
+$("#notes").oninput=e=>{S.notes=e.target.value;save();pushMeta();renderNotes()};
+[["fe","eBay"],["fl","LBC"],["ff","Facebook"]].forEach(([id,k])=>{$("#"+id).oninput=e=>{S.fees[k]=n(e.target.value);save();pushMeta();renderAll()}});
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));["ventes","notes","stock","bilan"].forEach(t=>$("#v-"+t).classList.toggle("hide",t!==b.dataset.t));$("#add").classList.toggle("hide",b.dataset.t!=="ventes");window.scrollTo(0,0)});
+const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m)}catch(e){prompt("Copie ce texte :",t)}};
+$("#xcsv").onclick=()=>{const h=["Date","Type de pièce","Site","Nom","Suivi","Pays","Prix d'achat","Frais de port","Prix de vente port compris","Statut","Virement reçu","Unité ou lot","Nb pièces","Bénéfice"];
+  const r=S.sales.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(s=>[fd(s.date),s.piece,s.site,s.nom,s.suivi,s.pays,s.achat,s.port,s.vente,s.statut||"",s.virmt||"",s.lot==="1"?"Lot":"Unité",s.qte||1,profit(s).toFixed(2)].map(v=>String(v).replace(/\./g,",").replace(/\t/g," ")).join("\t"));
+  copy([h.join("\t"),...r].join("\n"),"Copié : colle dans Excel ou Sheets")};
+$("#xjson").onclick=()=>copy(JSON.stringify(S),"Sauvegarde copiée");
+$("#xin").onclick=()=>{const t=prompt("Colle ici la sauvegarde copiée :");if(!t)return;try{const o=JSON.parse(t);if(!Array.isArray(o.sales))throw 0;S=Object.assign(S,o);save();S.sales.forEach(s=>pushSale(s));(S.stock||[]).forEach(k=>col&&col.doc("k_"+k.id).set(k));pushMeta();init();toast("Données restaurées")}catch(e){toast("Sauvegarde invalide")}};
+$("#theme").onclick=()=>{const d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;d.dataset.theme=dark?"light":"dark";$("#theme").textContent=dark?"☾":"☀"};
+function renderAll(){renderList();renderNotes();renderBilan();renderStock()}
+function init(){$("#notes").value=S.notes||"";$("#fe").value=S.fees.eBay;$("#fl").value=S.fees.LBC;$("#ff").value=S.fees.Facebook;$("#rnd").value=String(S.round||0);renderAll()}
+// Synchronisation iPhone ↔ PC : données privées liées au compte Claude de la personne
+let col=null,mt=null;
+const setSync=t=>{$("#sync").textContent=t?" · "+t:""};
+function pushSale(s){if(col)col.doc("s_"+s.id).set(s).catch(()=>setSync("Erreur de synchro"))}
+function dropSale(id){if(col)col.doc("s_"+id).delete().catch(()=>{})}
+function pushMeta(){if(!col)return;clearTimeout(mt);mt=setTimeout(()=>col.doc("meta").set({notes:S.notes||"",fees:S.fees,lastCountry:S.lastCountry||"",round:S.round||0}).catch(()=>setSync("Erreur de synchro")),700)}
+// Automatisation : un numéro de suivi saisi passe le colis en « Expédié »
+$("#suivi").addEventListener("input",()=>{if($("#statut").value==="À expédier"&&$("#suivi").value.trim())$("#statut").value="Expédié"});
+async function setupSync(){
+  try{
+    if(!window.claude||!claude.use){setSync("Local");return}
+    const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
+    const uid=user?await user.id():null;
+    if(!db||!uid){setSync("Sur cet appareil");return}
+    const c=db.collection("data/users/"+uid);let first=true;
+    const tm=setTimeout(()=>setSync("Synchro lente…"),10000);
+    c.onSnapshot(snap=>{
+      clearTimeout(tm);
+      const remote=[],rk=[];let meta=null;
+      snap.docs.forEach(d=>{const x=d.data();if(!x)return;if(d.id==="meta")meta=x;else if(d.id.indexOf("s_")===0)remote.push(x);else if(d.id.indexOf("k_")===0)rk.push(x)});
+      if(first){first=false;col=c;
+        if(!remote.length&&!meta&&(S.sales.length||S.notes||S.stock.length)){S.sales.forEach(s=>pushSale(s));S.stock.forEach(k=>col.doc("k_"+k.id).set(k));pushMeta();setSync("Synchronisé");return}}
+      S.sales=remote;S.stock=rk;
+      if(meta){S.notes=meta.notes||"";S.fees=Object.assign(S.fees,meta.fees||{});S.lastCountry=meta.lastCountry||S.lastCountry;S.round=meta.round||0}
+      save();
+      if(document.activeElement!==$("#notes"))$("#notes").value=S.notes||"";
+      $("#fe").value=S.fees.eBay;$("#fl").value=S.fees.LBC;$("#ff").value=S.fees.Facebook;
+      renderAll();setSync("Synchronisé");
+    },()=>{clearTimeout(tm);setSync("Synchro indisponible")});
+  }catch(e){setSync("Sur cet appareil")}
+}
+// Bilan détaillé avec filtre de période
+let per="all";
+// Le port réel se préremplit avec les FDP facturés, tant qu’il n’a pas été modifié à la main
+let lastF="",lastP="";
+// Le port réel saisi préremplit les FDP facturés, arrondis selon le réglage du Bilan
+$("#port").addEventListener("input",()=>{const f=$("#fdp"),st=n(S.round);if(st>0&&(!f.value||f.value===lastP)){const v=Math.ceil(n($("#port").value)/st-1e-9)*st;f.value=v>0?v.toFixed(2):"";lastP=f.value}calc()});
+// Ports habituels : les 4 montants les plus utilisés, en un clic
+function fillChips(){const c={};S.sales.forEach(s=>{if(s.port>0)c[s.port]=(c[s.port]||0)+1});$("#chips").innerHTML=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([v])=>`<button type="button" class="btn g" data-v="${v}" style="padding:6px 12px">${eur(+v)}</button>`).join("")}
+$("#chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("#port").value=b.dataset.v;$("#port").dispatchEvent(new Event("input"))};
+$("#rnd").onchange=e=>{S.round=n(e.target.value);save();pushMeta()};
+$("#fdp").addEventListener("input",()=>{const p=$("#port");if(!p.value||p.value===lastF)p.value=$("#fdp").value;lastF=$("#fdp").value;calc()});
+// Stock : achats de pièces (à l’unité ou en lot), reliés aux ventes
+const rem=k=>k.qte-S.sales.filter(s=>s.stk===k.id).reduce((a,s)=>a+(s.qte||1),0);
+function fillStk(c){$("#stk").innerHTML=`<option value="">Aucun</option>`+S.stock.filter(k=>rem(k)>0||k.id===c).map(k=>`<option value="${k.id}">${esc(k.piece)} · ${Math.max(0,rem(k))} restante${rem(k)>1?"s":""}</option>`).join("");$("#stk").value=c||""}
+function renderStock(){
+  const L=S.stock.map(k=>({k,r:rem(k)}));
+  const val=L.reduce((a,o)=>a+Math.max(0,o.r)*o.k.prix/o.k.qte,0),np=L.reduce((a,o)=>a+Math.max(0,o.r),0);
+  $("#shero").innerHTML=`<div><span>Pièces en stock</span><b class="num">${np}</b></div><div><span>Valeur au prix d’achat</span><b class="num">${eur(val)}</b></div>`;
+  $("#slist").innerHTML=L.length?L.sort((a,b)=>(b.r>0)-(a.r>0)||b.k.date.localeCompare(a.k.date)).map(o=>`<button class="sale" data-k="${o.k.id}"><div><div class="t">${esc(o.k.piece)}</div><div class="m">${fd(o.k.date)} · ${eur(o.k.prix/o.k.qte)} la pièce${o.k.mixed?" · mélangé":""}</div><div class="m">${(()=>{const rc=S.sales.filter(s=>s.stk===o.k.id).reduce((a,s)=>a+net(s)-s.port,0),age=Math.floor((Date.now()-new Date(o.k.date))/864e5);return `${eur(rc)} récupérés sur ${eur(o.k.prix)}${rc>=o.k.prix?" · amorti":""}${o.r>0&&age>60?` · dort depuis ${age} j`:""}`})()}</div></div><div class="r"><b>${Math.max(0,o.r)}/${o.k.qte}</b><div class="m">${o.r>0?"en stock":"épuisé"}</div></div></button>`).join(""):`<div class="empty">Aucun achat enregistré.<br>Ajoute ton premier lot ou ta première pièce.</div>`;
+}
+let sid=null;
+const sinfo=()=>{const q=parseInt($("#sqte").value)||0,p=n($("#sprix").value);$("#sinfo").textContent=q>0&&p>0?"Coût par pièce : "+eur(p/q):""};
+function openStock(id){sid=id||null;const k=S.stock.find(x=>x.id===id)||{date:today(),piece:"",qte:1,prix:""};$("#smt").textContent=id?"Modifier l’achat":"Nouvel achat";$("#sdate").value=k.date;$("#spiece").value=k.piece;$("#sqte").value=k.qte;$("#sprix").value=k.prix||"";$("#smix").checked=!!k.mixed;$("#sdel").classList.toggle("hide",!id);$("#smodal").classList.add("open");sinfo()}
+$("#sadd").onclick=()=>openStock();
+$("#scancel").onclick=()=>$("#smodal").classList.remove("open");
+$("#smodal").onclick=e=>{if(e.target.id==="smodal")e.target.classList.remove("open")};
+$("#slist").onclick=e=>{const b=e.target.closest(".sale");if(b)openStock(+b.dataset.k)};
+["sqte","sprix"].forEach(i=>$("#"+i).addEventListener("input",sinfo));
+$("#ssave").onclick=()=>{const k={id:sid||Date.now(),date:$("#sdate").value||today(),piece:$("#spiece").value.trim(),qte:Math.max(1,parseInt($("#sqte").value)||1),prix:n($("#sprix").value),mixed:$("#smix").checked};if(!k.piece){toast("Ajoute une désignation");return}const i=S.stock.findIndex(x=>x.id===k.id);i>=0?S.stock[i]=k:S.stock.push(k);save();if(col)col.doc("k_"+k.id).set(k).catch(()=>{});$("#smodal").classList.remove("open");renderAll();toast("Enregistré")};
+$("#sdel").onclick=()=>{if(confirm("Supprimer cet achat ?")){S.stock=S.stock.filter(x=>x.id!==sid);save();if(col)col.doc("k_"+sid).delete().catch(()=>{});$("#smodal").classList.remove("open");renderAll()}};
+// Achat en lot : le prix d’achat de la vente se calcule seul (prix du lot ÷ nb de pièces × pièces vendues)
+const lotCalc=()=>{const kk=S.stock.find(x=>x.id===+$("#stk").value);if(kk){const u=kk.prix/kk.qte,q0=Math.max(1,parseInt($("#qte").value)||1);$("#achat").value=(u*q0).toFixed(2);$("#lotc").textContent="Coût par pièce : "+eur(u)+" · achat de cette vente : "+eur(u*q0);if(!$("#piece").value&&!kk.mixed)$("#piece").value=kk.piece;if(kk.mixed)$("#lotc").textContent+=" (coût moyen du lot : ajuste le prix d’achat si besoin)";calc();return}const p=n($("#lotp").value),k=parseInt($("#lotn").value)||0,q=Math.max(1,parseInt($("#qte").value)||1);if(p>0&&k>0){const u=p/k;$("#achat").value=(u*q).toFixed(2);$("#lotc").textContent="Coût par pièce : "+eur(u)+" · achat de cette vente : "+eur(u*q);calc()}else $("#lotc").textContent=""};
+["lotp","lotn","qte","stk"].forEach(i=>$("#"+i).addEventListener("input",lotCalc));
+$("#imp").onclick=()=>{const keep=[];let c=0;const num=/\s*\d+(?:[.,]\d+)?\s*$/;S.notes.split("\n").forEach(l=>{const m=l.match(/\d+(?:[.,]\d+)?/g);if(m&&m.length>=2){const s={id:Date.now()+c++,date:today(),site:"eBay",piece:l.replace(num,"").replace(num,"").trim(),nom:"",pays:"",suivi:"",achat:n(m[m.length-2]),port:0,vente:n(m[m.length-1]),statut:"À expédier",virmt:"",lot:/\blot\b/i.test(l)?"1":"0",qte:1};S.sales.push(s);pushSale(s)}else keep.push(l)});if(!c){toast("Aucune ligne à importer");return}S.notes=keep.join("\n");$("#notes").value=S.notes;save();pushMeta();renderAll();toast(c+" vente"+(c>1?"s":"")+" créée"+(c>1?"s":""))};
+$("#bilan").addEventListener("change",e=>{if(e.target.id==="per"){per=e.target.value;renderBilan()}});
+function renderBilan(){
+  const t=today(),d30=new Date(Date.now()-30*864e5).toISOString().slice(0,10);
+  const A=S.sales.filter(s=>per==="all"||(per==="30"&&s.date>=d30)||(per==="month"&&s.date.startsWith(t.slice(0,7)))||(per==="year"&&s.date.startsWith(t.slice(0,4))));
+  const sel=`<select id="per" style="margin-bottom:12px">${[["all","Depuis le début"],["30","30 derniers jours"],["month","Ce mois-ci"],["year","Cette année"]].map(o=>`<option value="${o[0]}"${o[0]===per?" selected":""}>${o[1]}</option>`).join("")}</select>`;
+  if(!A.length){$("#bilan").innerHTML=sel+`<div class="card empty">Aucune vente sur cette période.</div>`;return}
+  const pc=x=>x.toFixed(1).replace(".",",")+" %";
+  const ca=A.reduce((a,s)=>a+s.vente,0),tot=A.reduce((a,s)=>a+profit(s),0),port=A.reduce((a,s)=>a+s.port,0),ach=A.reduce((a,s)=>a+s.achat,0);
+  const grp=f=>{const g={};A.forEach(s=>{const k=f(s)||"Non précisé";const o=g[k]||(g[k]={n:0,ca:0,pf:0});o.n++;o.ca+=s.vente;o.pf+=profit(s)});return Object.entries(g).sort((a,b)=>b[1].pf-a[1].pf)};
+  const bars=(rows,lab,val,sub)=>{const mx=Math.max(...rows.map(r=>Math.abs(val(r))),1);return rows.map(r=>`<div class="bar"><span style="min-width:96px">${esc(lab(r))}</span><i style="width:${Math.abs(val(r))/mx*40}%"></i><b>${sg(val(r))}</b></div>${sub?`<div class="m sub" style="margin:-4px 0 6px">${sub(r)}</div>`:""}`).join("")};
+  const sites=grp(s=>s.site),pays=grp(s=>s.pays).slice(0,5),pieces=grp(s=>s.piece.trim().toLowerCase()).slice(0,5);
+  const mm={};A.forEach(s=>{const k=s.date.slice(0,7);mm[k]=(mm[k]||0)+profit(s)});
+  const mois=Object.keys(mm).sort().slice(-6).map(k=>[k.split("-").reverse().join("/"),mm[k]]);
+  const so=[...A].sort((a,b)=>profit(b)-profit(a)),best=so[0],worst=so[so.length-1];
+  const st={};A.forEach(s=>{const k=s.statut||"À expédier";st[k]=(st[k]||0)+1});
+  const att=A.filter(s=>!(s.virmt>0));
+  const line=(a,b)=>`<div class="nl"><span>${a}</span><b>${b}</b></div>`;
+  const rec=s=>`${esc(s.piece)||"Sans nom"} (${esc(s.site)}) ${sg(profit(s))}`;
+  $("#bilan").innerHTML=sel+
+  `<div class="card"><h2>Résumé</h2>${line("Bénéfice total",sg(tot))}${line("Chiffre d’affaires",eur(ca))}${line("Marge sur ventes",ca?pc(tot/ca*100):"—")}${line("Bénéfice moyen par pièce",sg(tot/A.reduce((a,s)=>a+(s.qte||1),0)))}${line("Pièces vendues",A.reduce((a,s)=>a+(s.qte||1),0))}${line("Bénéfice moyen par vente",sg(tot/A.length))}${line("Vente moyenne",eur(ca/A.length))}${line("Retour sur achat",ach?pc(tot/ach*100):"—")}${line("Frais eBay (total − virement)",eur(A.filter(s=>s.virmt>0).reduce((a,s)=>a+s.vente-s.virmt,0)))}${line("Ventes sans prix d’achat",A.filter(s=>!(s.achat>0)).length)}${(()=>{const Z=A.filter(s=>s.fdp>0);if(!Z.length)return"";const a=Z.reduce((t,s)=>t+s.fdp,0),b=Z.reduce((t,s)=>t+s.port,0);return line("Port facturé aux acheteurs",eur(a))+line("Écart sur le port (facturé − réel)",sg(a-b))})()}${line("Port réel payé",eur(port)+(ca?" ("+pc(port/ca*100)+" du CA)":""))}</div>`+
+  `<div class="card"><h2>Par site de vente</h2>${bars(sites,r=>r[0],r=>r[1].pf,r=>`${r[1].n} vente${r[1].n>1?"s":""} · CA ${eur(r[1].ca)} · marge ${r[1].ca?pc(r[1].pf/r[1].ca*100):"—"} · moy. ${eur(r[1].pf/r[1].n)}`)}</div>`+
+  `<div class="card"><h2>Frais eBay et promotions</h2>${(()=>{const F=A.filter(s=>s.virmt>0&&s.vente>0).map(s=>({f:s.vente-s.virmt,p:(s.vente-s.virmt)/s.vente*100,pr:profit(s)}));if(!F.length)return`<div class="m">Renseigne le virement reçu pour voir tes frais.</div>`;const hi=F.filter(x=>x.p>5),lo=F.filter(x=>x.p<=5),sum=a=>a.reduce((t,x)=>t+x.f,0),avg=(a,k)=>a.length?a.reduce((t,x)=>t+x[k],0)/a.length:0;return line("Total des frais",eur(sum(F)))+line("Frais moyens",pc(avg(F,"p")))+line("Frais > 5 % (promo probable)",hi.length+" ventes · bénéfice moy. "+eur(avg(hi,"pr")))+line("Frais ≤ 5 %",lo.length+" ventes · bénéfice moy. "+eur(avg(lo,"pr")))})()}</div>`+`<div class="card"><h2>À l’unité ou en lot</h2>${bars(grp(s=>s.lot==="1"?"Lots":"À l’unité"),r=>r[0],r=>r[1].pf,r=>`${r[1].n} vente${r[1].n>1?"s":""} · moy. ${eur(r[1].pf/r[1].n)}`)}</div>`+`<div class="card"><h2>Par qualité (BE, BU, UNC…)</h2>${bars(grp(s=>((s.piece.match(/\b(BE|BU|UNC|FDC|BS|Proof)\b/i)||[])[0]||"").toUpperCase()),r=>r[0],r=>r[1].pf,r=>`${r[1].n} vente${r[1].n>1?"s":""} · moy. ${eur(r[1].pf/r[1].n)}`)}</div>`+`<div class="card"><h2>Évolution mensuelle</h2>${bars(mois,r=>r[0],r=>r[1])}</div>`+
+  `<div class="card"><h2>Pièces les plus rentables</h2>${bars(pieces,r=>r[0].charAt(0).toUpperCase()+r[0].slice(1),r=>r[1].pf,r=>`${r[1].n} vendue${r[1].n>1?"s":""} · moy. ${eur(r[1].pf/r[1].n)}`)}</div>`+
+  `<div class="card"><h2>Pays des acheteurs</h2>${bars(pays,r=>r[0],r=>r[1].pf,r=>`${r[1].n} vente${r[1].n>1?"s":""} · CA ${eur(r[1].ca)}`)}</div>`+
+  `<div class="card"><h2>Records</h2>${line("Meilleure vente",rec(best))}${line("Moins bonne vente",rec(worst))}</div>`+
+  `<div class="card"><h2>Suivi des colis</h2>${["À expédier","Expédié","Livré"].map(k=>line(k,st[k]||0)).join("")}${line("Virements en attente",att.length+" · "+eur(att.reduce((a,s)=>a+s.vente,0)))}</div>`;
+}
+init();
+setupSync();
+</script>
+</body>
+</html>
