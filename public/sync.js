@@ -3,7 +3,9 @@
 // Le localStorage reste la source immédiate (l'app fonctionne hors ligne) ; chaque
 // modification est mise dans une file d'attente persistée puis envoyée à l'API.
 // Au démarrage et au retour sur l'app, l'état du serveur remplace l'état local
-// dès que la file est vide.
+// dès que rien n'est en attente (ADR-0006). Un carnet local non vide n'est jamais
+// remplacé sans accord : envoi vers un serveur vide, ou fusion au premier
+// rattachement d'un appareil (ADR-0010).
 //
 // Contrat avec index.html :
 //  - index.html expose window.carnet = { getState, applyState, toast }
@@ -15,11 +17,16 @@ import * as validate from './validate.js';
 window.carnetValidate = validate;
 
 const QUEUE_KEY = 'carnet-ventes-queue';
+// Posé quand l'appareil a été aligné une première fois sur le serveur.
+const SYNCED_KEY = 'carnet-ventes-synced';
 const $ = (s) => document.querySelector(s);
 const carnet = () => window.carnet;
 
-// mode : 'starting' (on met en file sans envoyer), 'on' (synchro active),
-//        'off' (l'utilisateur a choisi de rester en local : rien n'est envoyé)
+// mode : 'starting'  (on met en file sans envoyer),
+//        'on'        (synchro active),
+//        'off'       (l'utilisateur a choisi de rester en local : rien n'est envoyé),
+//        'suspended' (donnée refusée ou carnet local invalide : on garde la file, on
+//                     n'envoie rien et on n'écrase rien)
 let mode = 'starting';
 let flushing = null;
 let metaTimer = null;
@@ -42,6 +49,11 @@ const setStatus = (text) => {
   const el = $('#sync');
   if (el) el.textContent = text ? ' · ' + text : '';
   $('#logout')?.classList.toggle('hide', mode !== 'on');
+};
+const suspend = (reason) => {
+  mode = 'suspended';
+  setStatus('Synchro suspendue');
+  carnet()?.toast(reason + ' Télécharge une sauvegarde (onglet Bilan).');
 };
 const statusFromQueue = () => {
   if (mode !== 'on') return;
@@ -76,7 +88,10 @@ function enqueue(op) {
   if (mode === 'on') flush();
 }
 
-/** Envoie la file. Renvoie 'ok', 'offline' ou 'auth'. */
+// Une modification locale n'est pas encore partie : ne pas appliquer l'état serveur.
+const busy = () => queue.length > 0 || metaTimer !== null;
+
+/** Envoie la file. Renvoie 'ok', 'offline', 'auth' ou 'rejected'. */
 function flush() {
   flushing ??= (async () => {
     while (queue.length) {
@@ -87,9 +102,10 @@ function flush() {
         if (!(err instanceof HttpError)) return 'offline';
         if (err.status === 401) return 'auth';
         if (err.status >= 500) return 'offline';
-        // 4xx : donnée refusée par le serveur, on l'écarte pour ne pas bloquer la file
+        // 4xx : donnée refusée. On la garde en file et on suspend : la retirer
+        // laisserait le prochain pull() effacer la modification de l'écran.
         console.warn('Synchro refusée', op, err);
-        carnet()?.toast('Une modification a été refusée par le serveur');
+        return 'rejected';
       }
       // Retrait par identité : une modification plus récente du même objet,
       // ajoutée pendant l'envoi, reste dans la file.
@@ -105,17 +121,27 @@ function flush() {
   return flushing.then((result) => {
     if (result === 'offline') setStatus(`Hors ligne · ${queue.length} en attente`);
     else if (result === 'auth') showLogin();
+    else if (result === 'rejected') suspend('Une modification a été refusée par le serveur.');
     else statusFromQueue();
     return result;
   });
 }
 
-const metaOf = (S) => ({
-  notes: S.notes || '',
-  fees: S.fees,
-  lastCountry: S.lastCountry || 'France',
-  round: Number(S.round) || 0,
-});
+/** État local validé, ou null (synchro suspendue) s'il est invalide. */
+function localState() {
+  try {
+    return validate.normalizeState(carnet().getState());
+  } catch {
+    suspend('Données de cet appareil illisibles pour la synchro.');
+    return null;
+  }
+}
+
+function applyServerState(state) {
+  carnet().applyState(state);
+  localStorage.setItem(SYNCED_KEY, '1');
+  statusFromQueue();
+}
 
 window.carnetSync = {
   pushSale: (s) => enqueue({ key: 'sale:' + s.id, method: 'PUT', path: '/sales/' + s.id, body: s }),
@@ -127,8 +153,11 @@ window.carnetSync = {
     // Les notes changent à chaque frappe : on regroupe les envois.
     clearTimeout(metaTimer);
     metaTimer = setTimeout(() => {
-      const S = carnet()?.getState();
-      if (S) enqueue({ key: 'meta', method: 'PUT', path: '/meta', body: metaOf(S) });
+      metaTimer = null;
+      const state = localState();
+      if (!state) return;
+      const settings = Object.fromEntries(validate.SETTINGS_KEYS.map((k) => [k, state[k]]));
+      enqueue({ key: 'meta', method: 'PUT', path: '/meta', body: settings });
     }, 800);
   },
   importAll(state) {
@@ -138,16 +167,24 @@ window.carnetSync = {
   },
 };
 
-/** Récupère l'état du serveur et l'applique si aucune modification locale n'est en attente. */
+/** Récupère l'état du serveur et l'applique si rien n'est en attente localement. */
 async function pull() {
-  if (mode !== 'on' || (await flush()) !== 'ok' || queue.length) return;
+  if (mode !== 'on' || (await flush()) !== 'ok' || busy()) return;
+  let server;
   try {
-    carnet()?.applyState(validate.normalizeState(await api('GET', '/state')));
-    statusFromQueue();
+    server = validate.normalizeState(await api('GET', '/state'));
   } catch (err) {
     if (err instanceof HttpError && err.status === 401) showLogin();
     else setStatus('Hors ligne');
+    return;
   }
+  // Une modification a pu être faite pendant la requête.
+  if (mode !== 'on' || busy()) return;
+  const local = localState();
+  if (!local) return;
+  // Serveur vidé (base réinitialisée…) : on repasse par la proposition d'envoi.
+  if (!validate.hasData(server) && validate.hasData(local)) return setupSync();
+  applyServerState(server);
 }
 
 async function setupSync() {
@@ -159,29 +196,59 @@ async function setupSync() {
     if (err instanceof HttpError && err.status === 503) return setStatus('Serveur non configuré');
     return setStatus(queue.length ? `Hors ligne · ${queue.length} en attente` : 'Hors ligne');
   }
+  // Valider avant tout changement de mode : un carnet local invalide ne doit
+  // jamais aboutir à son remplacement par l'état du serveur.
+  const local = localState();
+  if (!local) return;
+  const stayLocal = () => {
+    mode = 'off';
+    queue = [];
+    persistQueue();
+    setStatus('Non synchronisé (données locales)');
+  };
+  const summary = `${local.sales.length} vente(s), ${local.stock.length} achat(s)${local.notes.trim() ? ' et des notes' : ''}`;
 
-  const local = carnet().getState();
-  const serverEmpty = !server.sales.length && !server.stock.length;
-  const localHasData = local.sales.length > 0 || local.stock.length > 0;
-
-  if (serverEmpty && localHasData) {
-    const summary = `${local.sales.length} vente(s) et ${local.stock.length} achat(s)`;
-    if (!confirm(`Le serveur est vide. Envoyer les ${summary} de cet appareil vers le serveur ?`)) {
-      mode = 'off';
-      queue = [];
-      persistQueue();
-      return setStatus('Non synchronisé (données locales)');
-    }
+  if (validate.hasData(local) && !validate.hasData(server)) {
+    if (!confirm(`Le serveur est vide. Envoyer ${summary} de cet appareil vers le serveur ?`))
+      return stayLocal();
     mode = 'on';
-    window.carnetSync.importAll(validate.normalizeState(local));
-    const result = await flush();
-    if (result === 'ok') carnet().toast('Données envoyées au serveur');
-    return;
+    window.carnetSync.importAll(local);
+    if ((await flush()) !== 'ok') return;
+    localStorage.setItem(SYNCED_KEY, '1');
+    return carnet().toast('Données envoyées au serveur');
+  }
+
+  if (validate.hasData(local) && !localStorage.getItem(SYNCED_KEY)) {
+    if (
+      !confirm(
+        `Cet appareil contient ${summary} jamais synchronisés, et le serveur a déjà des données. ` +
+          'Les fusionner ? (rien n’est supprimé ; pour une même vente, la version du serveur est gardée)',
+      )
+    )
+      return stayLocal();
+    const { state, added } = validate.mergeStates(server, local);
+    queue = []; // la fusion remplace les modifications locales en attente
+    mode = 'on';
+    applyServerState(state);
+    added.sales.forEach(window.carnetSync.pushSale);
+    added.stock.forEach(window.carnetSync.pushStock);
+    if (added.notes) window.carnetSync.pushMeta();
+    persistQueue();
+    return carnet().toast(
+      `Fusion : ${added.sales.length} vente(s) et ${added.stock.length} achat(s) ajoutés`,
+    );
   }
 
   mode = 'on';
   await pull();
 }
+
+/** Démarre la synchro ; une erreur imprévue ne doit pas rester silencieuse. */
+const start = () =>
+  setupSync().catch((err) => {
+    console.error(err);
+    setStatus('Erreur de synchro');
+  });
 
 // --- Connexion ---------------------------------------------------------------
 
@@ -200,10 +267,11 @@ $('#lform')?.addEventListener('submit', async (event) => {
     await api('POST', '/login', { password: $('#lpass').value });
     $('#lpass').value = '';
     $('#lmodal').classList.remove('open');
-    await setupSync();
   } catch (e) {
     err.textContent = e instanceof HttpError ? e.message : 'Serveur injoignable';
+    return;
   }
+  await start();
 });
 $('#loffline')?.addEventListener('click', () => {
   $('#lmodal').classList.remove('open');
@@ -222,11 +290,10 @@ $('#logout')?.addEventListener('click', async () => {
 
 window.addEventListener('online', () => {
   if (mode === 'on') pull();
-  else if (mode === 'starting' && !$('#lmodal')?.classList.contains('open')) setupSync();
+  else if (mode === 'starting' && !$('#lmodal')?.classList.contains('open')) start();
 });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && mode === 'on') pull();
 });
 
-if (location.protocol === 'file:') setStatus('Sauvegardé dans ce navigateur');
-else setupSync();
+start();

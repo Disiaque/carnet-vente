@@ -1,8 +1,8 @@
-// Règles de validation des données du carnet, partagées entre le navigateur
-// (sync.js, restauration de sauvegarde) et l'API (src/app.js).
+// Règles des données du carnet (validation, valeurs par défaut, fusion), partagées
+// entre le navigateur (sync.js, restauration) et Node (src/, scripts/import.js).
 // Module ES sans dépendance : il doit rester chargeable tel quel par les deux.
 
-export const SITES = ['eBay', 'LBC', 'Facebook'];
+const SITES = ['eBay', 'LBC', 'Facebook'];
 
 const isText = (value) => typeof value === 'string';
 const isDate = (value) => isText(value) && /^\d{4}-\d{2}-\d{2}$/.test(value);
@@ -38,34 +38,34 @@ export function isValidStock(k) {
   );
 }
 
+const feesOf = (fees) =>
+  Object.fromEntries(SITES.map((key) => [key, isNumber(fees?.[key]) ? fees[key] : 0]));
+
+// Réglages : clé → [test, valeur par défaut]. Source unique des valeurs par défaut.
+const SETTINGS = {
+  notes: [isText, ''],
+  fees: [(value) => !!value && typeof value === 'object', {}],
+  lastCountry: [isText, 'France'],
+  round: [isNumber, 0],
+};
+export const SETTINGS_KEYS = Object.keys(SETTINGS);
+const settingValue = (key, value) => (key === 'fees' ? feesOf(value) : value);
+
 /** Valide un objet partiel de réglages ; renvoie null s'il est invalide. */
 export function normalizeMeta(meta) {
   if (!meta || typeof meta !== 'object') return null;
   const out = {};
-  if (meta.notes !== undefined) {
-    if (!isText(meta.notes)) return null;
-    out.notes = meta.notes;
-  }
-  if (meta.lastCountry !== undefined) {
-    if (!isText(meta.lastCountry)) return null;
-    out.lastCountry = meta.lastCountry;
-  }
-  if (meta.round !== undefined) {
-    if (!isNumber(meta.round)) return null;
-    out.round = meta.round;
-  }
-  if (meta.fees !== undefined) {
-    if (!meta.fees || typeof meta.fees !== 'object') return null;
-    out.fees = Object.fromEntries(
-      SITES.map((key) => [key, isNumber(meta.fees[key]) ? meta.fees[key] : 0]),
-    );
+  for (const [key, [isValid]] of Object.entries(SETTINGS)) {
+    if (meta[key] === undefined) continue;
+    if (!isValid(meta[key])) return null;
+    out[key] = settingValue(key, meta[key]);
   }
   return out;
 }
 
 /**
  * Valide un état complet (sauvegarde enveloppée {format,version,data} ou objet brut)
- * et renvoie un état normalisé. Lève une erreur si les données sont invalides.
+ * et renvoie un état normalisé, réglages manquants complétés. Lève une erreur si invalide.
  */
 export function normalizeState(parsed) {
   const data = parsed?.format === 'carnet-ventes' && parsed.version === 1 ? parsed.data : parsed;
@@ -81,15 +81,45 @@ export function normalizeState(parsed) {
   const stock = data.stock ?? [];
   if (!data.sales.every(isValidSale) || !isUnique(data.sales)) fail();
   if (!stock.every(isValidStock) || !isUnique(stock)) fail();
+  const settings = Object.entries(SETTINGS).map(([key, [isValid, fallback]]) => [
+    key,
+    settingValue(key, isValid(data[key]) ? data[key] : fallback),
+  ]);
+  return { sales: data.sales, stock, ...Object.fromEntries(settings) };
+}
+
+/** Le carnet contient-il quelque chose à ne pas perdre ? (état normalisé) */
+export const hasData = (state) =>
+  state.sales.length > 0 || state.stock.length > 0 || state.notes.trim() !== '';
+
+/**
+ * Fusionne un appareil jamais synchronisé dans l'état du serveur, sans rien perdre
+ * (ADR-0010) : ventes et achats absents du serveur ajoutés, version serveur gardée
+ * pour un même identifiant, notes de l'appareil ajoutées à la suite si nouvelles.
+ * Renvoie l'état fusionné et ce qui a été ajouté (à envoyer au serveur).
+ */
+export function mergeStates(server, local) {
+  const missing = (rows, base) => {
+    const ids = new Set(base.map((row) => row.id));
+    return rows.filter((row) => !ids.has(row.id));
+  };
+  const sales = missing(local.sales, server.sales);
+  const stock = missing(local.stock, server.stock);
+  const extra = local.notes.trim();
+  const notesAdded = extra !== '' && !server.notes.includes(extra);
+  const notes = !notesAdded
+    ? server.notes
+    : server.notes.trim()
+      ? `${server.notes.trimEnd()}\n${extra}`
+      : extra;
   return {
-    sales: data.sales,
-    stock,
-    fees: Object.fromEntries(
-      SITES.map((key) => [key, isNumber(data.fees?.[key]) ? data.fees[key] : 0]),
-    ),
-    notes: isText(data.notes) ? data.notes : '',
-    lastCountry: isText(data.lastCountry) ? data.lastCountry : 'France',
-    round: isNumber(data.round) ? data.round : 0,
+    state: {
+      ...server,
+      sales: [...server.sales, ...sales],
+      stock: [...server.stock, ...stock],
+      notes,
+    },
+    added: { sales, stock, notes: notesAdded },
   };
 }
 
