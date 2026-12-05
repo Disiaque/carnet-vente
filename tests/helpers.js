@@ -58,5 +58,5 @@ export async function setup() {
     if (set) cookie = set.split(';')[0];
     return res;
   };
-  return { db, app, request, login };
+  return { app, request, login };
 }

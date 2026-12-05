@@ -4,7 +4,7 @@ import { getSignedCookie, setSignedCookie, deleteCookie } from 'hono/cookie';
 // Accès protégé par un mot de passe unique (APP_PASSWORD). La session est un cookie
 // signé (SESSION_SECRET) contenant sa date d'expiration.
 
-export const COOKIE = 'carnet_session';
+const COOKIE = 'carnet_session';
 const MAX_AGE = 90 * 24 * 3600; // 90 jours
 
 const digest = (value) => createHash('sha256').update(String(value)).digest();

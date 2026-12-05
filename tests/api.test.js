@@ -1,5 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { migrate, openDb } from '../src/db.js';
+import { createApp } from '../src/app.js';
 import { sale, setup, stockItem } from './helpers.js';
 
 test('health est public', async () => {
@@ -122,4 +124,12 @@ test('requête cross-site de type formulaire bloquée (CSRF)', async () => {
     body: 'password=x',
   });
   assert.equal(res.status, 403);
+});
+
+test('serveur non configuré : 503 sauf health', async () => {
+  const db = await openDb({ url: ':memory:' });
+  await migrate(db);
+  const app = createApp({ db });
+  assert.equal((await app.request('/api/health')).status, 200);
+  assert.equal((await app.request('/api/state')).status, 503);
 });

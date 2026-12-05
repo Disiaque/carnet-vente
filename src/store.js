@@ -1,16 +1,16 @@
 // Accès aux données : traduit l'état de l'app ({sales, stock, notes, fees, …}) en lignes SQL.
+import { SETTINGS_KEYS, normalizeState } from '../public/validate.js';
 
-const DEFAULT_META = {
-  notes: '',
-  fees: { eBay: 0, LBC: 0, Facebook: 0 },
-  lastCountry: 'France',
-  round: 0,
+// Liste blanche : le nom de table est inséré tel quel dans le SQL.
+const TABLES = new Set(['sales', 'stock']);
+const table = (name) => {
+  if (!TABLES.has(name)) throw new Error(`Table inconnue : ${name}`);
+  return name;
 };
-const TABLES = { sales: 'sales', stock: 'stock' };
 
 export function createStore(db) {
-  const upsert = (table, row) => ({
-    sql: `INSERT INTO ${TABLES[table]} (id, date, data) VALUES (?, ?, ?)
+  const upsert = (name, row) => ({
+    sql: `INSERT INTO ${table(name)} (id, date, data) VALUES (?, ?, ?)
           ON CONFLICT (id) DO UPDATE SET date = excluded.date, data = excluded.data,
           updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`,
     args: [row.id, row.date, JSON.stringify(row)],
@@ -30,23 +30,18 @@ export function createStore(db) {
         ],
         'read',
       );
-      const state = {
+      // normalizeState complète les réglages absents avec les valeurs par défaut.
+      return normalizeState({
         sales: sales.rows.map((r) => JSON.parse(r.data)),
         stock: stock.rows.map((r) => JSON.parse(r.data)),
-        ...structuredClone(DEFAULT_META),
-      };
-      for (const r of meta.rows) if (r.key in DEFAULT_META) state[r.key] = JSON.parse(r.value);
-      return state;
-    },
-    async put(table, row) {
-      await db.execute(upsert(table, row));
-    },
-    async remove(table, id) {
-      const res = await db.execute({
-        sql: `DELETE FROM ${TABLES[table]} WHERE id = ?`,
-        args: [id],
+        ...Object.fromEntries(meta.rows.map((r) => [r.key, JSON.parse(r.value)])),
       });
-      return res.rowsAffected > 0;
+    },
+    async put(name, row) {
+      await db.execute(upsert(name, row));
+    },
+    async remove(name, id) {
+      await db.execute({ sql: `DELETE FROM ${table(name)} WHERE id = ?`, args: [id] });
     },
     async putMeta(meta) {
       const stmts = Object.entries(meta).map(([k, v]) => metaUpsert(k, v));
@@ -61,7 +56,7 @@ export function createStore(db) {
           'DELETE FROM meta',
           ...state.sales.map((s) => upsert('sales', s)),
           ...state.stock.map((k) => upsert('stock', k)),
-          ...Object.keys(DEFAULT_META).map((k) => metaUpsert(k, state[k])),
+          ...SETTINGS_KEYS.map((k) => metaUpsert(k, state[k])),
         ],
         'write',
       );

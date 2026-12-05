@@ -35,10 +35,5 @@ const carnetExports = (() => {
     link.remove();
     setTimeout(()=>URL.revokeObjectURL(url),30000);
   }
-  // La validation vit dans validate.js (partagée avec l'API) et est exposée par sync.js.
-  function readBackup(text) {
-    if (!window.carnetValidate) throw new Error('Validation indisponible : ouvre le carnet via le serveur.');
-    return window.carnetValidate.readBackup(text);
-  }
-  return {workbook,download,readBackup};
+  return {workbook,download};
 })();

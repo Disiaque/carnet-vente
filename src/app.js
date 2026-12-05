@@ -33,8 +33,12 @@ export function createApp({ db, password, secret }) {
 
   app.get('/health', (c) => c.json({ ok: true }));
 
-  app.post('/login', async (c) => {
+  app.use('*', async (c, next) => {
     if (!configured) return c.json({ error: 'APP_PASSWORD et SESSION_SECRET non configurés' }, 503);
+    await next();
+  });
+
+  app.post('/login', async (c) => {
     const body = await readJson(c);
     if (!passwordMatches(body?.password, password))
       return c.json({ error: 'Mot de passe incorrect' }, 401);
@@ -49,30 +53,29 @@ export function createApp({ db, password, secret }) {
 
   // Tout ce qui suit exige une session valide.
   app.use('*', async (c, next) => {
-    if (!configured) return c.json({ error: 'APP_PASSWORD et SESSION_SECRET non configurés' }, 503);
     if (!(await hasSession(c, secret))) return c.json({ error: 'Connexion requise' }, 401);
     await next();
   });
 
   app.get('/state', async (c) => c.json(await store.getState()));
 
-  const collection = (path, table, isValid) => {
-    app.put(`/${path}/:id`, async (c) => {
+  const collection = (name, isValid) => {
+    app.put(`/${name}/:id`, async (c) => {
       const row = await readJson(c);
       if (!isValid(row) || String(row.id) !== c.req.param('id'))
         return c.json({ error: 'Données invalides' }, 400);
-      await store.put(table, row);
+      await store.put(name, row);
       return c.json({ ok: true });
     });
-    app.delete(`/${path}/:id`, async (c) => {
+    app.delete(`/${name}/:id`, async (c) => {
       const id = Number(c.req.param('id'));
       if (!Number.isSafeInteger(id)) return c.json({ error: 'Identifiant invalide' }, 400);
-      await store.remove(table, id);
+      await store.remove(name, id);
       return c.json({ ok: true });
     });
   };
-  collection('sales', 'sales', isValidSale);
-  collection('stock', 'stock', isValidStock);
+  collection('sales', isValidSale);
+  collection('stock', isValidStock);
 
   app.put('/meta', async (c) => {
     const meta = normalizeMeta(await readJson(c));

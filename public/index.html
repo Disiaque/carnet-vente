@@ -167,21 +167,12 @@ function renderList(){
   $("#sub").textContent=S.sales.length+" vente"+(S.sales.length>1?"s":"")+" enregistrée"+(S.sales.length>1?"s":"");
   $("#dl-p").innerHTML=[...new Set(S.sales.map(s=>s.piece).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join("");
 }
+// Feuille libre : ligne « désignation … achat vente » → {piece, achat, vente}, sinon null
+const parseNote=l=>{const m=l.match(/\d+(?:[.,]\d+)?/g);if(!m||m.length<2)return null;const num=/\s*\d+(?:[.,]\d+)?\s*$/;return{piece:l.replace(num,"").replace(num,"").trim(),achat:n(m[m.length-2]),vente:n(m[m.length-1])}};
 function renderNotes(){
   let tot=0,html="";
-  S.notes.split("\n").forEach(l=>{const m=l.match(/\d+(?:[.,]\d+)?/g);if(m&&m.length>=2){const a=n(m[m.length-2]),v=n(m[m.length-1]),p=v-a;tot+=p;html+=`<div class="nl"><span>${esc(l.replace(/\s*\d+(?:[.,]\d+)?\s*$/,"").replace(/\s*\d+(?:[.,]\d+)?\s*$/,"")||"Ligne")}</span><b>${sg(p)}</b></div>`}});
+  S.notes.split("\n").forEach(l=>{const r=parseNote(l);if(r){const p=r.vente-r.achat;tot+=p;html+=`<div class="nl"><span>${esc(r.piece)||"Ligne"}</span><b>${sg(p)}</b></div>`}});
   $("#nres").innerHTML=html?`<h2>Bénéfices calculés</h2>${html}<div class="nl"><b>Total</b><b class="num" style="font-size:22px">${sg(tot)}</b></div>`:`<div class="empty">Les bénéfices s’affichent ici dès que tu écris une ligne avec deux prix.</div>`;
-}
-function renderBilanOld(){
-  const A=S.sales; if(!A.length){$("#bilan").innerHTML=`<div class="card empty">Le bilan apparaîtra avec tes premières ventes.</div>`;return}
-  const ca=A.reduce((a,s)=>a+s.vente,0), tot=A.reduce((a,s)=>a+profit(s),0);
-  const by={};A.forEach(s=>{by[s.site]=(by[s.site]||0)+profit(s)});
-  const mx=Math.max(...Object.values(by).map(Math.abs),1);
-  const mm={};A.forEach(s=>{const k=s.date.slice(0,7);mm[k]=(mm[k]||0)+profit(s)});
-  const ms=Object.keys(mm).sort().reverse().slice(0,6);
-  $("#bilan").innerHTML=`<div class="card"><h2>Résumé</h2><div class="nl"><span>Chiffre d’affaires</span><b>${eur(ca)}</b></div><div class="nl"><span>Bénéfice total</span><b>${sg(tot)}</b></div><div class="nl"><span>Bénéfice moyen par vente</span><b>${sg(tot/A.length)}</b></div><div class="nl"><span>Marge</span><b>${ca?(tot/ca*100).toFixed(1).replace(".",","):0} %</b></div></div>
-  <div class="card"><h2>Par site</h2>${Object.entries(by).map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><i style="width:${Math.abs(v)/mx*55}%"></i><b>${sg(v)}</b></div>`).join("")}</div>
-  <div class="card"><h2>Par mois</h2>${ms.map(k=>`<div class="nl"><span>${k.split("-").reverse().join("/")}</span><b>${sg(mm[k])}</b></div>`).join("")}</div>`;
 }
 function calc(){
   const s=cur();const p=profit(s);$("#pval").innerHTML=sg(p)+(s.qte>1?`<small style="display:block;font-size:14px;font-weight:500;text-align:right">${eur(p/s.qte)} par pièce</small>`:"");
@@ -203,7 +194,7 @@ $("#list").onclick=e=>{const b=e.target.closest(".sale");if(b)openForm(+b.datase
 document.querySelectorAll("#modal input,#modal select").forEach(i=>i.addEventListener("input",()=>{calc();$("#track").classList.toggle("hide",!$("#suivi").value)}));
 // Automatisation : le type de pièce déjà connu pré-remplit le prix d'achat et le port de la dernière vente identique
 $("#piece").addEventListener("change",()=>{if(editId)return;const p=$("#piece").value.trim().toLowerCase();const l=[...S.sales].reverse().find(s=>s.piece.toLowerCase()===p);if(l){if(!$("#achat").value)$("#achat").value=l.achat;if(!$("#port").value)$("#port").value=l.port;calc()}});
-// Automatisation : le prix de vente moins le port se calcule seul ; le suivi ouvre le site de suivi
+// Automatisation : le suivi ouvre le site de suivi
 $("#track").onclick=()=>window.open("https://t.17track.net/fr#nums="+encodeURIComponent($("#suivi").value),"_blank","noopener,noreferrer");
 $("#save").onclick=()=>{const s=cur();if(!s.piece&&!s.vente){toast("Ajoute au moins une pièce et un prix");return}
   const i=S.sales.findIndex(x=>x.id===s.id);i>=0?S.sales[i]=s:S.sales.push(s);S.lastCountry=s.pays||S.lastCountry;save();sync("pushSale",s);sync("pushMeta");close();renderAll();toast("Enregistré")};
@@ -237,7 +228,7 @@ $("#xjson").onclick=()=>{
 };
 function restoreBackup(text) {
   try {
-    const restored=carnetExports.readBackup(text);
+    const restored=window.carnetValidate.readBackup(text);
     const summary=restored.sales.length+" vente(s), "+restored.stock.length+" achat(s) en stock";
     if (!confirm("Restaurer "+summary+" ? Les ventes, le stock, les notes et les réglages actuels seront remplacés. Annule pour sauvegarder ton carnet actuel si nécessaire.")) return;
     localStorage.setItem(K,JSON.stringify(restored));
@@ -267,7 +258,6 @@ function init(){$("#notes").value=S.notes||"";$("#fe").value=S.fees.eBay;$("#fl"
 $("#suivi").addEventListener("input",()=>{if($("#statut").value==="À expédier"&&$("#suivi").value.trim())$("#statut").value="Expédié"});
 // Bilan détaillé avec filtre de période
 let per="all";
-// Le port réel se préremplit avec les FDP facturés, tant qu’il n’a pas été modifié à la main
 let lastF="",lastP="";
 // Le port réel saisi préremplit les FDP facturés, arrondis selon le réglage du Bilan
 $("#port").addEventListener("input",()=>{const f=$("#fdp"),st=n(S.round);if(st>0&&(!f.value||f.value===lastP)){const v=Math.ceil(n($("#port").value)/st-1e-9)*st;f.value=v>0?v.toFixed(2):"";lastP=f.value}calc()});
@@ -275,6 +265,7 @@ $("#port").addEventListener("input",()=>{const f=$("#fdp"),st=n(S.round);if(st>0
 function fillChips(){const c={};S.sales.forEach(s=>{if(s.port>0)c[s.port]=(c[s.port]||0)+1});$("#chips").innerHTML=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([v])=>`<button type="button" class="btn g" data-v="${esc(v)}" style="padding:6px 12px">${eur(+v)}</button>`).join("")}
 $("#chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("#port").value=b.dataset.v;$("#port").dispatchEvent(new Event("input"))};
 $("#rnd").onchange=e=>{S.round=n(e.target.value);save();sync("pushMeta")};
+// Le port réel se préremplit avec les FDP facturés, tant qu’il n’a pas été modifié à la main
 $("#fdp").addEventListener("input",()=>{const p=$("#port");if(!p.value||p.value===lastF)p.value=$("#fdp").value;lastF=$("#fdp").value;calc()});
 // Stock : achats de pièces (à l’unité ou en lot), reliés aux ventes
 const rem=k=>k.qte-S.sales.filter(s=>s.stk===k.id).reduce((a,s)=>a+(s.qte||1),0);
@@ -298,7 +289,7 @@ $("#sdel").onclick=()=>{if(confirm("Supprimer cet achat ?")){sync("dropStock",si
 // Achat en lot : le prix d’achat de la vente se calcule seul (prix du lot ÷ nb de pièces × pièces vendues)
 const lotCalc=()=>{const kk=S.stock.find(x=>x.id===+$("#stk").value);if(kk){const u=kk.prix/kk.qte,q0=Math.max(1,parseInt($("#qte").value)||1);$("#achat").value=(u*q0).toFixed(2);$("#lotc").textContent="Coût par pièce : "+eur(u)+" · achat de cette vente : "+eur(u*q0);if(!$("#piece").value&&!kk.mixed)$("#piece").value=kk.piece;if(kk.mixed)$("#lotc").textContent+=" (coût moyen du lot : ajuste le prix d’achat si besoin)";calc();return}const p=n($("#lotp").value),k=parseInt($("#lotn").value)||0,q=Math.max(1,parseInt($("#qte").value)||1);if(p>0&&k>0){const u=p/k;$("#achat").value=(u*q).toFixed(2);$("#lotc").textContent="Coût par pièce : "+eur(u)+" · achat de cette vente : "+eur(u*q);calc()}else $("#lotc").textContent=""};
 ["lotp","lotn","qte","stk"].forEach(i=>$("#"+i).addEventListener("input",lotCalc));
-$("#imp").onclick=()=>{const keep=[];let c=0;const num=/\s*\d+(?:[.,]\d+)?\s*$/;S.notes.split("\n").forEach(l=>{const m=l.match(/\d+(?:[.,]\d+)?/g);if(m&&m.length>=2){const s={id:Date.now()+c++,date:today(),site:"eBay",piece:l.replace(num,"").replace(num,"").trim(),nom:"",pays:"",suivi:"",achat:n(m[m.length-2]),port:0,vente:n(m[m.length-1]),statut:"À expédier",virmt:"",lot:/\blot\b/i.test(l)?"1":"0",qte:1};S.sales.push(s);sync("pushSale",s);}else keep.push(l)});if(!c){toast("Aucune ligne à importer");return}S.notes=keep.join("\n");$("#notes").value=S.notes;save();sync("pushMeta");renderAll();toast(c+" vente"+(c>1?"s":"")+" créée"+(c>1?"s":""))};
+$("#imp").onclick=()=>{const keep=[];let c=0;S.notes.split("\n").forEach(l=>{const r=parseNote(l);if(r){const s={id:Date.now()+c++,date:today(),site:"eBay",piece:r.piece,nom:"",pays:"",suivi:"",achat:r.achat,port:0,vente:r.vente,statut:"À expédier",virmt:"",lot:/\blot\b/i.test(l)?"1":"0",qte:1};S.sales.push(s);sync("pushSale",s);}else keep.push(l)});if(!c){toast("Aucune ligne à importer");return}S.notes=keep.join("\n");$("#notes").value=S.notes;save();sync("pushMeta");renderAll();toast(c+" vente"+(c>1?"s":"")+" créée"+(c>1?"s":""))};
 $("#bilan").addEventListener("change",e=>{if(e.target.id==="per"){per=e.target.value;renderBilan()}});
 function renderBilan(){
   const t=today(),d30=new Date(Date.now()-30*864e5).toISOString().slice(0,10);
