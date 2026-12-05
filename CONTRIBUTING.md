@@ -26,5 +26,6 @@ git push --follow-tags
 - **Validation unique** : les règles sur les ventes et le stock sont dans `public/validate.js`, utilisé par le navigateur et l'API. Un nouveau champ se valide là, nulle part ailleurs.
 - **Migrations SQL** : tout changement de schéma passe par un nouveau fichier `migrations/NNN_description.sql`. On ne modifie jamais une migration déjà appliquée.
 - **Synchronisation** : toute modification du carnet dans `index.html` appelle `save()` puis le hook `sync(...)` correspondant (`pushSale`, `dropSale`, `pushStock`, `dropStock`, `pushMeta`, `importAll`).
+- **Décisions** : les décisions structurantes sont des ADR dans `projet/decisions/` (coffre Obsidian `projet/`, qui porte aussi la roadmap et les tâches). Une PR qui change une décision ajoute une ADR qui remplace l'ancienne (`/decision`).
 - **Langue** : interface en français, tutoiement.
 - **Secrets** : uniquement dans `.env` (local) ou dans les variables Vercel, jamais commités.

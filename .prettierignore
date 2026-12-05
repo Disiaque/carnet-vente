@@ -6,3 +6,5 @@ package-lock.json
 public/index.html
 public/exports.js
 public/jszip.min.js
+# Format imposé par le plugin Obsidian Kanban
+projet/Tâches.md

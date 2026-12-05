@@ -1,0 +1,27 @@
+---
+kanban-plugin: board
+---
+
+## À faire
+
+- [ ] Créer le repo GitHub (privé) et pousser `main` + tags
+- [ ] PWA : manifeste, service worker, icônes (corrige aussi le favicon en 404)
+- [ ] Déployer sur Vercel avec Turso et valider `api/index.js` en réel
+- [ ] Importer les données réelles (sauvegarde JSON de l'ancienne app)
+- [ ] Limiter les tentatives de connexion ([[ADR-0004-mot-de-passe-unique]])
+- [ ] Reformater `public/index.html` (PR dédiée, sans changement de comportement)
+
+## En cours
+
+## Fait
+
+- [x] Historique git rejoué (v0.1.0 → v0.4.0)
+- [x] Serveur local, API, SQLite, synchro hors ligne (v0.5.0)
+- [x] Outillage : ESLint, Prettier, tests, CI, docs
+- [x] Coffre projet, ADR initiales et agents relecteurs
+
+%% kanban:settings
+```
+{"kanban-plugin":"board","list-collapse":[false,false,false]}
+```
+%%

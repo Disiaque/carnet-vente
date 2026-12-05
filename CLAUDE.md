@@ -44,3 +44,13 @@ Real user data lives in browsers' localStorage, in exported JSON backups, and in
 
 - New fields are optional with fallbacks; see `qualityOf()` in index.html.
 - The `carnet-ventes-v1` key and the backup envelope `{format:"carnet-ventes",version:1,data}` stay as they are.
+
+## Project management (`projet/`)
+
+`projet/` is an Obsidian vault and the source of truth for decisions, roadmap and tasks; keep it in French.
+
+- Before a structural change, read the accepted ADRs in `projet/decisions/`. Don't contradict one silently; propose a new ADR that replaces it.
+- A new structural decision becomes an ADR (`/decision`); an ADR is never rewritten, only superseded.
+- At the end of a work session, update `projet/Tâches.md` (Kanban format: keep the `## …` columns and the `%% kanban:settings %%` footer) and the day's journal (`/journal`).
+- Reviews: `/relecture [diff]` runs the read-only agents in `.claude/agents/` (shared rules in `.claude/skills/relecture/regles.md`) and writes `projet/revues/`. Findings become tasks; nothing is fixed automatically.
+- Don't duplicate information: docs link to the vault, the vault links to code and docs.

@@ -18,3 +18,9 @@ data/*.db-*
 .DS_Store
 coverage/
 *.log
+
+# Obsidian : état d'interface local
+projet/.obsidian/workspace*.json
+projet/.obsidian/cache
+projet/.obsidian/plugins/
+projet/.trash/

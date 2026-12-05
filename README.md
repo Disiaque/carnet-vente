@@ -72,6 +72,7 @@ migrations/  schéma SQL versionné
 scripts/     migrate, import
 tests/       tests API et validation
 archive/     anciennes versions figées (référence, ne pas modifier)
+projet/      coffre Obsidian : décisions (ADR), roadmap, tâches, journal, revues
 ```
 
 Voir [CONTRIBUTING.md](CONTRIBUTING.md) pour la façon de travailler sur le projet.

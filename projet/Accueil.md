@@ -1,0 +1,38 @@
+---
+tags: [accueil]
+---
+
+# Carnet de ventes — projet
+
+## État
+
+- Version courante : **v0.5.0** — serveur local, API et base SQLite, synchro iPhone ↔ PC.
+- Prochain jalon : PWA puis déploiement Vercel (voir [[Roadmap]]).
+- Travail en cours et à faire : [[Tâches]].
+
+## Navigation
+
+- [[Roadmap]] — jalons
+- [[Tâches]] — tableau À faire / En cours / Fait
+- `journal/` — une note par session
+- `revues/` — rapports de `/relecture`
+
+## Décisions
+
+| ADR                                      | Sujet                                  | Statut   |
+| ---------------------------------------- | -------------------------------------- | -------- |
+| [[ADR-0001-frontend-vanilla-sans-build]] | Frontend vanilla sans build            | acceptée |
+| [[ADR-0002-sqlite-libsql-turso]]         | SQLite via libSQL, Turso en production | acceptée |
+| [[ADR-0003-api-hono]]                    | API Hono partagée local / Vercel       | acceptée |
+| [[ADR-0004-mot-de-passe-unique]]         | Mot de passe unique et cookie signé    | acceptée |
+| [[ADR-0005-stockage-json-par-ligne]]     | Stockage JSON par ligne                | acceptée |
+| [[ADR-0006-synchro-hors-ligne]]          | Synchro hors ligne par file d'attente  | acceptée |
+| [[ADR-0007-validation-unique]]           | Validation unique dans `validate.js`   | acceptée |
+| [[ADR-0008-versions-par-tags]]           | Versions par tags git, `archive/` figé | acceptée |
+| [[ADR-0009-relecture-et-coffre]]         | Relecture par agents et coffre projet  | acceptée |
+
+## Commandes Claude Code
+
+- `/relecture [diff]` — relecture cohérence, concision, docs → rapport dans `revues/` + tâches
+- `/decision <sujet>` — nouvelle ADR
+- `/journal` — note de session + mise à jour des tâches
