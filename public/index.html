@@ -95,8 +95,10 @@ label{display:block;font-size:14px;color:var(--mu);margin:0 0 4px}
     </div>
     <div class="card">
       <h2>Données</h2>
-      <div class="sub" style="margin-bottom:10px">Tout est enregistré sur cet appareil. Copie la sauvegarde pour passer de l’iPhone au PC.</div>
-      <div class="row" style="flex-wrap:wrap"><button class="btn g" id="xcsv">Copier pour Excel</button><button class="btn g" id="xjson">Copier la sauvegarde</button><button class="btn g" id="xin">Restaurer</button></div>
+      <div class="sub" style="margin-bottom:10px">Télécharge le classeur Excel pour consulter tes données. Garde le fichier de sauvegarde JSON pour restaurer le carnet sur un autre appareil.</div>
+      <div class="row" style="flex-wrap:wrap"><button class="btn g" id="xcsv">Télécharger Excel</button><button class="btn g" id="xjson">Télécharger une sauvegarde</button><button class="btn g" id="xin">Restaurer un fichier</button></div>
+      <input id="backup-file" type="file" accept=".json,application/json" hidden>
+      <button class="btn g" id="paste-backup" style="margin-top:10px">Coller une ancienne sauvegarde</button>
     </div>
   </section>
 </div>
@@ -126,6 +128,8 @@ label{display:block;font-size:14px;color:var(--mu);margin:0 0 4px}
 <datalist id="dl-c"><option>France</option><option>Belgique</option><option>Allemagne</option><option>Espagne</option><option>Italie</option><option>Suisse</option><option>Royaume-Uni</option><option>Pays-Bas</option><option>Portugal</option><option>Luxembourg</option><option>Canada</option><option>États-Unis</option></datalist>
 <div class="toast" id="toast"></div>
 
+<script src="jszip.min.js"></script>
+<script src="exports.js"></script>
 <script>
 const $=s=>document.querySelector(s), K="carnet-ventes-v1";
 let S={sales:[],stock:[],notes:"",fees:{eBay:0,LBC:0,Facebook:0},lastCountry:"France"}, editId=null;
@@ -195,12 +199,53 @@ $("#q").oninput=renderList;$("#fs").onchange=renderList;
 $("#notes").oninput=e=>{S.notes=e.target.value;save();renderNotes()};
 [["fe","eBay"],["fl","LBC"],["ff","Facebook"]].forEach(([id,k])=>{$("#"+id).oninput=e=>{S.fees[k]=n(e.target.value);save();renderAll()}});
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));["ventes","notes","stock","bilan"].forEach(t=>$("#v-"+t).classList.toggle("hide",t!==b.dataset.t));$("#add").classList.toggle("hide",b.dataset.t!=="ventes");window.scrollTo(0,0)});
-const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m)}catch(e){prompt("Copie ce texte :",t)}};
-$("#xcsv").onclick=()=>{const h=["Date","Type de pièce","Site","Nom","Suivi","Pays","Prix d'achat","Frais de port","Prix de vente port compris","Statut","Virement reçu","Unité ou lot","Nb pièces","Bénéfice"];
-  const r=S.sales.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(s=>[fd(s.date),s.piece,s.site,s.nom,s.suivi,s.pays,s.achat,s.port,s.vente,s.statut||"",s.virmt||"",s.lot==="1"?"Lot":"Unité",s.qte||1,profit(s).toFixed(2)].map(v=>String(v).replace(/\./g,",").replace(/\t/g," ")).join("\t"));
-  copy([h.join("\t"),...r].join("\n"),"Copié : colle dans Excel ou Sheets")};
-$("#xjson").onclick=()=>copy(JSON.stringify(S),"Sauvegarde copiée");
-$("#xin").onclick=()=>{const t=prompt("Colle ici la sauvegarde copiée :");if(!t)return;try{const o=JSON.parse(t);if(!Array.isArray(o.sales))throw 0;S=Object.assign(S,o);save();init();toast("Données restaurées")}catch(e){toast("Sauvegarde invalide")}};
+$("#xcsv").onclick=async()=>{
+  const button=$("#xcsv");
+  button.disabled=true;
+  try {
+    const sales=[...S.sales].sort((a,b)=>a.date.localeCompare(b.date));
+    const ventes=[["Date","Pièce","Site","Acheteur","Suivi","Pays","Achat (€)","Port réel (€)","Port facturé (€)","Vente port inclus (€)","Statut","Virement reçu (€)","Quantité","Bénéfice (€)","Référence stock"],
+      ...sales.map(s=>[s.date,s.piece,s.site,s.nom,s.suivi,s.pays,s.achat,s.port,s.fdp,s.vente,s.statut,s.virmt>0?s.virmt:"",s.qte||1,profit(s),s.stk])];
+    const notes=[["Notes"],...(S.notes||"").split("\n").map(line=>[line])];
+    const stock=[["Référence","Date","Désignation","Pièces achetées","Prix total (€)","Coût par pièce (€)","Pièces restantes","Lot mélangé"],
+      ...S.stock.map(k=>[k.id,k.date,k.piece,k.qte,k.prix,k.prix/k.qte,rem(k),k.mixed?"Oui":"Non"])];
+    const bilan=[["Indicateur","Valeur"],["Nombre de ventes",sales.length],["Chiffre d’affaires (€)",sales.reduce((t,s)=>t+s.vente,0)],
+      ["Bénéfice calculé (€)",sales.reduce((t,s)=>t+profit(s),0)],["Virements reçus (€)",sales.reduce((t,s)=>t+(s.virmt>0?s.virmt:0),0)],
+      ["Ventes en attente de virement",sales.filter(s=>!(s.virmt>0)).length],["Pièces restantes",S.stock.reduce((t,k)=>t+Math.max(0,rem(k)),0)],
+      ...Object.entries(S.fees).map(([site,rate])=>["Commission "+site+" (%)",rate]),["Arrondi des frais de port (€)",S.round||0]];
+    const file=await carnetExports.workbook([["Ventes",ventes],["Notes",notes],["Stock",stock],["Bilan",bilan]]);
+    carnetExports.download(file,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","carnet-de-ventes-"+today()+".xlsx");
+  } catch (error) { alert("Impossible de créer le classeur Excel."); }
+  finally { button.disabled=false; }
+};
+$("#xjson").onclick=()=>{
+  const backup={format:"carnet-ventes",version:1,data:S};
+  carnetExports.download(JSON.stringify(backup,null,2),"application/json","sauvegarde-carnet-"+today()+".json");
+};
+function restoreBackup(text) {
+  try {
+    const restored=carnetExports.readBackup(text);
+    const summary=restored.sales.length+" vente(s), "+restored.stock.length+" achat(s) en stock";
+    if (!confirm("Restaurer "+summary+" ? Les ventes, le stock, les notes et les réglages actuels seront remplacés. Annule pour sauvegarder ton carnet actuel si nécessaire.")) return;
+    localStorage.setItem(K,JSON.stringify(restored));
+    S=restored;
+    init();
+    toast("Sauvegarde restaurée");
+  } catch (error) { alert("Impossible de restaurer cette sauvegarde. Vérifie le fichier et l’espace disponible dans le navigateur."); }
+}
+$("#xin").onclick=()=>$("#backup-file").click();
+$("#backup-file").onchange=async event=>{
+  const input=event.target;
+  const file=input.files[0];
+  input.value="";
+  if (!file) return;
+  try { restoreBackup(await file.text()); }
+  catch (error) { alert("Impossible de lire ce fichier."); }
+};
+$("#paste-backup").onclick=()=>{
+  const text=prompt("Colle ici le texte de ton ancienne sauvegarde.");
+  if (text) restoreBackup(text);
+};
 $("#theme").onclick=()=>{const d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;d.dataset.theme=dark?"light":"dark";$("#theme").textContent=dark?"☾":"☀"};
 function renderAll(){renderList();renderNotes();renderBilan();renderStock()}
 function init(){$("#notes").value=S.notes||"";$("#fe").value=S.fees.eBay;$("#fl").value=S.fees.LBC;$("#ff").value=S.fees.Facebook;$("#rnd").value=String(S.round||0);renderAll()}
