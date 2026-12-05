@@ -130,7 +130,7 @@ label{display:block;font-size:14px;color:var(--mu);margin:0 0 4px}
 const $=s=>document.querySelector(s), K="carnet-ventes-v1";
 let S={sales:[],stock:[],notes:"",fees:{eBay:0,LBC:0,Facebook:0},lastCountry:"France"}, editId=null;
 try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){alert("Sauvegarde impossible dans ce navigateur. Copie une sauvegarde depuis l’onglet Bilan avant de fermer le carnet.");}};
 const n=v=>{const x=parseFloat(String(v).replace(",","."));return isNaN(x)?0:x};
 const eur=v=>v.toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -138,14 +138,14 @@ const fee=(site,v)=>v*(n(S.fees[site])/100);
 const net=s=>s.virmt>0?s.virmt:s.vente-fee(s.site,s.vente);
 const profit=s=>net(s)-s.achat-s.port;
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-const fd=d=>d?d.split("-").reverse().join("/"):"";
+const fd=d=>d?esc(String(d).split("-").reverse().join("/")):"";
 const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)};
 const sg=v=>`<span class="${v>=0?"pos":"neg"}">${v>0?"+":""}${eur(v)}</span>`;
 
 function renderList(){
   const q=$("#q").value.toLowerCase(), f=$("#fs").value;
   const num={};[...S.sales].sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id).forEach((s,i)=>num[s.id]=i+1);const arr=S.sales.filter(s=>(!f||s.site===f||s.statut===f||(f==="Virement attendu"&&!(s.virmt>0))||(f==="Achat manquant"&&!(s.achat>0)))&&(!q||[s.piece,s.nom,s.suivi,s.pays].join(" ").toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
-  $("#list").innerHTML=arr.length?arr.map(s=>`<button class="sale" data-id="${s.id}"><div><div class="t">N°${num[s.id]} · ${esc(s.piece)||"Sans nom"}</div><div class="m"><span class="tag">${esc(s.site)}</span><span class="tag">${esc(s.statut||"À expédier")}</span>${s.lot==="1"?`<span class="tag">Lot ×${s.qte||1}</span>`:""}${s.achat>0?"":`<span class="tag" style="color:var(--ko)">achat ?</span>`}${fd(s.date)} · ${esc(s.nom)||"—"}${s.pays?" · "+esc(s.pays):""}</div></div><div class="r"><b>${sg(profit(s))}</b><div class="m">${s.qte>1?eur(profit(s)/s.qte)+"/pièce · ":""}vendu ${eur(s.vente)} · ${s.virmt>0?"reçu":"virement attendu"}</div></div></button>`).join(""):`<div class="empty">${S.sales.length?"Aucun résultat.":"Aucune vente pour l’instant.<br>Appuie sur + pour ajouter la première."}</div>`;
+  $("#list").innerHTML=arr.length?arr.map(s=>`<button class="sale" data-id="${esc(s.id)}"><div><div class="t">N°${num[s.id]} · ${esc(s.piece)||"Sans nom"}</div><div class="m"><span class="tag">${esc(s.site)}</span><span class="tag">${esc(s.statut||"À expédier")}</span>${s.lot==="1"?`<span class="tag">Lot ×${esc(s.qte||1)}</span>`:""}${s.achat>0?"":`<span class="tag" style="color:var(--ko)">achat ?</span>`}${fd(s.date)} · ${esc(s.nom)||"—"}${s.pays?" · "+esc(s.pays):""}</div></div><div class="r"><b>${sg(profit(s))}</b><div class="m">${s.qte>1?eur(profit(s)/s.qte)+"/pièce · ":""}vendu ${eur(s.vente)} · ${s.virmt>0?"reçu":"virement attendu"}</div></div></button>`).join(""):`<div class="empty">${S.sales.length?"Aucun résultat.":"Aucune vente pour l’instant.<br>Appuie sur + pour ajouter la première."}</div>`;
   const tot=S.sales.reduce((a,s)=>a+profit(s),0), m=today().slice(0,7), mo=S.sales.filter(s=>s.date.startsWith(m)).reduce((a,s)=>a+profit(s),0);
   $("#hero").innerHTML=`<div><span>Bénéfice total</span><b class="num">${sg(tot)}</b></div><div><span>Ce mois-ci</span><b class="num">${sg(mo)}</b></div><div><span>Ventes</span><b class="num">${S.sales.length}</b></div><div><span>Virements à recevoir</span><b class="num">${eur(S.sales.filter(s=>!(s.virmt>0)).reduce((a,s)=>a+s.vente,0))}</b></div>`;
   $("#sub").textContent=S.sales.length+" vente"+(S.sales.length>1?"s":"")+" enregistrée"+(S.sales.length>1?"s":"");
@@ -187,54 +187,25 @@ document.querySelectorAll("#modal input,#modal select").forEach(i=>i.addEventLis
 // Automatisation : le type de pièce déjà connu pré-remplit le prix d'achat et le port de la dernière vente identique
 $("#piece").addEventListener("change",()=>{if(editId)return;const p=$("#piece").value.trim().toLowerCase();const l=[...S.sales].reverse().find(s=>s.piece.toLowerCase()===p);if(l){if(!$("#achat").value)$("#achat").value=l.achat;if(!$("#port").value)$("#port").value=l.port;calc()}});
 // Automatisation : le prix de vente moins le port se calcule seul ; le suivi ouvre le site de suivi
-$("#track").onclick=()=>window.open("https://t.17track.net/fr#nums="+encodeURIComponent($("#suivi").value),"_blank");
+$("#track").onclick=()=>window.open("https://t.17track.net/fr#nums="+encodeURIComponent($("#suivi").value),"_blank","noopener,noreferrer");
 $("#save").onclick=()=>{const s=cur();if(!s.piece&&!s.vente){toast("Ajoute au moins une pièce et un prix");return}
-  const i=S.sales.findIndex(x=>x.id===s.id);i>=0?S.sales[i]=s:S.sales.push(s);S.lastCountry=s.pays||S.lastCountry;save();pushSale(s);pushMeta();close();renderAll();toast("Enregistré")};
-$("#del").onclick=()=>{if(confirm("Supprimer cette vente ?")){dropSale(editId);S.sales=S.sales.filter(x=>x.id!==editId);save();close();renderAll();toast("Supprimé")}};
+  const i=S.sales.findIndex(x=>x.id===s.id);i>=0?S.sales[i]=s:S.sales.push(s);S.lastCountry=s.pays||S.lastCountry;save();close();renderAll();toast("Enregistré")};
+$("#del").onclick=()=>{if(confirm("Supprimer cette vente ?")){S.sales=S.sales.filter(x=>x.id!==editId);save();close();renderAll();toast("Supprimé")}};
 $("#q").oninput=renderList;$("#fs").onchange=renderList;
-$("#notes").oninput=e=>{S.notes=e.target.value;save();pushMeta();renderNotes()};
-[["fe","eBay"],["fl","LBC"],["ff","Facebook"]].forEach(([id,k])=>{$("#"+id).oninput=e=>{S.fees[k]=n(e.target.value);save();pushMeta();renderAll()}});
+$("#notes").oninput=e=>{S.notes=e.target.value;save();renderNotes()};
+[["fe","eBay"],["fl","LBC"],["ff","Facebook"]].forEach(([id,k])=>{$("#"+id).oninput=e=>{S.fees[k]=n(e.target.value);save();renderAll()}});
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));["ventes","notes","stock","bilan"].forEach(t=>$("#v-"+t).classList.toggle("hide",t!==b.dataset.t));$("#add").classList.toggle("hide",b.dataset.t!=="ventes");window.scrollTo(0,0)});
 const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m)}catch(e){prompt("Copie ce texte :",t)}};
 $("#xcsv").onclick=()=>{const h=["Date","Type de pièce","Site","Nom","Suivi","Pays","Prix d'achat","Frais de port","Prix de vente port compris","Statut","Virement reçu","Unité ou lot","Nb pièces","Bénéfice"];
   const r=S.sales.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(s=>[fd(s.date),s.piece,s.site,s.nom,s.suivi,s.pays,s.achat,s.port,s.vente,s.statut||"",s.virmt||"",s.lot==="1"?"Lot":"Unité",s.qte||1,profit(s).toFixed(2)].map(v=>String(v).replace(/\./g,",").replace(/\t/g," ")).join("\t"));
   copy([h.join("\t"),...r].join("\n"),"Copié : colle dans Excel ou Sheets")};
 $("#xjson").onclick=()=>copy(JSON.stringify(S),"Sauvegarde copiée");
-$("#xin").onclick=()=>{const t=prompt("Colle ici la sauvegarde copiée :");if(!t)return;try{const o=JSON.parse(t);if(!Array.isArray(o.sales))throw 0;S=Object.assign(S,o);save();S.sales.forEach(s=>pushSale(s));(S.stock||[]).forEach(k=>col&&col.doc("k_"+k.id).set(k));pushMeta();init();toast("Données restaurées")}catch(e){toast("Sauvegarde invalide")}};
+$("#xin").onclick=()=>{const t=prompt("Colle ici la sauvegarde copiée :");if(!t)return;try{const o=JSON.parse(t);if(!Array.isArray(o.sales))throw 0;S=Object.assign(S,o);save();init();toast("Données restaurées")}catch(e){toast("Sauvegarde invalide")}};
 $("#theme").onclick=()=>{const d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;d.dataset.theme=dark?"light":"dark";$("#theme").textContent=dark?"☾":"☀"};
 function renderAll(){renderList();renderNotes();renderBilan();renderStock()}
 function init(){$("#notes").value=S.notes||"";$("#fe").value=S.fees.eBay;$("#fl").value=S.fees.LBC;$("#ff").value=S.fees.Facebook;$("#rnd").value=String(S.round||0);renderAll()}
-// Synchronisation iPhone ↔ PC : données privées liées au compte Claude de la personne
-let col=null,mt=null;
-const setSync=t=>{$("#sync").textContent=t?" · "+t:""};
-function pushSale(s){if(col)col.doc("s_"+s.id).set(s).catch(()=>setSync("Erreur de synchro"))}
-function dropSale(id){if(col)col.doc("s_"+id).delete().catch(()=>{})}
-function pushMeta(){if(!col)return;clearTimeout(mt);mt=setTimeout(()=>col.doc("meta").set({notes:S.notes||"",fees:S.fees,lastCountry:S.lastCountry||"",round:S.round||0}).catch(()=>setSync("Erreur de synchro")),700)}
 // Automatisation : un numéro de suivi saisi passe le colis en « Expédié »
 $("#suivi").addEventListener("input",()=>{if($("#statut").value==="À expédier"&&$("#suivi").value.trim())$("#statut").value="Expédié"});
-async function setupSync(){
-  try{
-    if(!window.claude||!claude.use){setSync("Local");return}
-    const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
-    const uid=user?await user.id():null;
-    if(!db||!uid){setSync("Sur cet appareil");return}
-    const c=db.collection("data/users/"+uid);let first=true;
-    const tm=setTimeout(()=>setSync("Synchro lente…"),10000);
-    c.onSnapshot(snap=>{
-      clearTimeout(tm);
-      const remote=[],rk=[];let meta=null;
-      snap.docs.forEach(d=>{const x=d.data();if(!x)return;if(d.id==="meta")meta=x;else if(d.id.indexOf("s_")===0)remote.push(x);else if(d.id.indexOf("k_")===0)rk.push(x)});
-      if(first){first=false;col=c;
-        if(!remote.length&&!meta&&(S.sales.length||S.notes||S.stock.length)){S.sales.forEach(s=>pushSale(s));S.stock.forEach(k=>col.doc("k_"+k.id).set(k));pushMeta();setSync("Synchronisé");return}}
-      S.sales=remote;S.stock=rk;
-      if(meta){S.notes=meta.notes||"";S.fees=Object.assign(S.fees,meta.fees||{});S.lastCountry=meta.lastCountry||S.lastCountry;S.round=meta.round||0}
-      save();
-      if(document.activeElement!==$("#notes"))$("#notes").value=S.notes||"";
-      $("#fe").value=S.fees.eBay;$("#fl").value=S.fees.LBC;$("#ff").value=S.fees.Facebook;
-      renderAll();setSync("Synchronisé");
-    },()=>{clearTimeout(tm);setSync("Synchro indisponible")});
-  }catch(e){setSync("Sur cet appareil")}
-}
 // Bilan détaillé avec filtre de période
 let per="all";
 // Le port réel se préremplit avec les FDP facturés, tant qu’il n’a pas été modifié à la main
@@ -242,18 +213,18 @@ let lastF="",lastP="";
 // Le port réel saisi préremplit les FDP facturés, arrondis selon le réglage du Bilan
 $("#port").addEventListener("input",()=>{const f=$("#fdp"),st=n(S.round);if(st>0&&(!f.value||f.value===lastP)){const v=Math.ceil(n($("#port").value)/st-1e-9)*st;f.value=v>0?v.toFixed(2):"";lastP=f.value}calc()});
 // Ports habituels : les 4 montants les plus utilisés, en un clic
-function fillChips(){const c={};S.sales.forEach(s=>{if(s.port>0)c[s.port]=(c[s.port]||0)+1});$("#chips").innerHTML=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([v])=>`<button type="button" class="btn g" data-v="${v}" style="padding:6px 12px">${eur(+v)}</button>`).join("")}
+function fillChips(){const c={};S.sales.forEach(s=>{if(s.port>0)c[s.port]=(c[s.port]||0)+1});$("#chips").innerHTML=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([v])=>`<button type="button" class="btn g" data-v="${esc(v)}" style="padding:6px 12px">${eur(+v)}</button>`).join("")}
 $("#chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("#port").value=b.dataset.v;$("#port").dispatchEvent(new Event("input"))};
-$("#rnd").onchange=e=>{S.round=n(e.target.value);save();pushMeta()};
+$("#rnd").onchange=e=>{S.round=n(e.target.value);save()};
 $("#fdp").addEventListener("input",()=>{const p=$("#port");if(!p.value||p.value===lastF)p.value=$("#fdp").value;lastF=$("#fdp").value;calc()});
 // Stock : achats de pièces (à l’unité ou en lot), reliés aux ventes
 const rem=k=>k.qte-S.sales.filter(s=>s.stk===k.id).reduce((a,s)=>a+(s.qte||1),0);
-function fillStk(c){$("#stk").innerHTML=`<option value="">Aucun</option>`+S.stock.filter(k=>rem(k)>0||k.id===c).map(k=>`<option value="${k.id}">${esc(k.piece)} · ${Math.max(0,rem(k))} restante${rem(k)>1?"s":""}</option>`).join("");$("#stk").value=c||""}
+function fillStk(c){$("#stk").innerHTML=`<option value="">Aucun</option>`+S.stock.filter(k=>rem(k)>0||k.id===c).map(k=>`<option value="${esc(k.id)}">${esc(k.piece)} · ${Math.max(0,rem(k))} restante${rem(k)>1?"s":""}</option>`).join("");$("#stk").value=c||""}
 function renderStock(){
   const L=S.stock.map(k=>({k,r:rem(k)}));
   const val=L.reduce((a,o)=>a+Math.max(0,o.r)*o.k.prix/o.k.qte,0),np=L.reduce((a,o)=>a+Math.max(0,o.r),0);
   $("#shero").innerHTML=`<div><span>Pièces en stock</span><b class="num">${np}</b></div><div><span>Valeur au prix d’achat</span><b class="num">${eur(val)}</b></div>`;
-  $("#slist").innerHTML=L.length?L.sort((a,b)=>(b.r>0)-(a.r>0)||b.k.date.localeCompare(a.k.date)).map(o=>`<button class="sale" data-k="${o.k.id}"><div><div class="t">${esc(o.k.piece)}</div><div class="m">${fd(o.k.date)} · ${eur(o.k.prix/o.k.qte)} la pièce${o.k.mixed?" · mélangé":""}</div><div class="m">${(()=>{const rc=S.sales.filter(s=>s.stk===o.k.id).reduce((a,s)=>a+net(s)-s.port,0),age=Math.floor((Date.now()-new Date(o.k.date))/864e5);return `${eur(rc)} récupérés sur ${eur(o.k.prix)}${rc>=o.k.prix?" · amorti":""}${o.r>0&&age>60?` · dort depuis ${age} j`:""}`})()}</div></div><div class="r"><b>${Math.max(0,o.r)}/${o.k.qte}</b><div class="m">${o.r>0?"en stock":"épuisé"}</div></div></button>`).join(""):`<div class="empty">Aucun achat enregistré.<br>Ajoute ton premier lot ou ta première pièce.</div>`;
+  $("#slist").innerHTML=L.length?L.sort((a,b)=>(b.r>0)-(a.r>0)||b.k.date.localeCompare(a.k.date)).map(o=>`<button class="sale" data-k="${esc(o.k.id)}"><div><div class="t">${esc(o.k.piece)}</div><div class="m">${fd(o.k.date)} · ${eur(o.k.prix/o.k.qte)} la pièce${o.k.mixed?" · mélangé":""}</div><div class="m">${(()=>{const rc=S.sales.filter(s=>s.stk===o.k.id).reduce((a,s)=>a+net(s)-s.port,0),age=Math.floor((Date.now()-new Date(o.k.date))/864e5);return `${eur(rc)} récupérés sur ${eur(o.k.prix)}${rc>=o.k.prix?" · amorti":""}${o.r>0&&age>60?` · dort depuis ${age} j`:""}`})()}</div></div><div class="r"><b>${Math.max(0,o.r)}/${esc(o.k.qte)}</b><div class="m">${o.r>0?"en stock":"épuisé"}</div></div></button>`).join(""):`<div class="empty">Aucun achat enregistré.<br>Ajoute ton premier lot ou ta première pièce.</div>`;
 }
 let sid=null;
 const sinfo=()=>{const q=parseInt($("#sqte").value)||0,p=n($("#sprix").value);$("#sinfo").textContent=q>0&&p>0?"Coût par pièce : "+eur(p/q):""};
@@ -263,12 +234,12 @@ $("#scancel").onclick=()=>$("#smodal").classList.remove("open");
 $("#smodal").onclick=e=>{if(e.target.id==="smodal")e.target.classList.remove("open")};
 $("#slist").onclick=e=>{const b=e.target.closest(".sale");if(b)openStock(+b.dataset.k)};
 ["sqte","sprix"].forEach(i=>$("#"+i).addEventListener("input",sinfo));
-$("#ssave").onclick=()=>{const k={id:sid||Date.now(),date:$("#sdate").value||today(),piece:$("#spiece").value.trim(),qte:Math.max(1,parseInt($("#sqte").value)||1),prix:n($("#sprix").value),mixed:$("#smix").checked};if(!k.piece){toast("Ajoute une désignation");return}const i=S.stock.findIndex(x=>x.id===k.id);i>=0?S.stock[i]=k:S.stock.push(k);save();if(col)col.doc("k_"+k.id).set(k).catch(()=>{});$("#smodal").classList.remove("open");renderAll();toast("Enregistré")};
-$("#sdel").onclick=()=>{if(confirm("Supprimer cet achat ?")){S.stock=S.stock.filter(x=>x.id!==sid);save();if(col)col.doc("k_"+sid).delete().catch(()=>{});$("#smodal").classList.remove("open");renderAll()}};
+$("#ssave").onclick=()=>{const k={id:sid||Date.now(),date:$("#sdate").value||today(),piece:$("#spiece").value.trim(),qte:Math.max(1,parseInt($("#sqte").value)||1),prix:n($("#sprix").value),mixed:$("#smix").checked};if(!k.piece){toast("Ajoute une désignation");return}const i=S.stock.findIndex(x=>x.id===k.id);i>=0?S.stock[i]=k:S.stock.push(k);save();$("#smodal").classList.remove("open");renderAll();toast("Enregistré")};
+$("#sdel").onclick=()=>{if(confirm("Supprimer cet achat ?")){S.stock=S.stock.filter(x=>x.id!==sid);save();$("#smodal").classList.remove("open");renderAll()}};
 // Achat en lot : le prix d’achat de la vente se calcule seul (prix du lot ÷ nb de pièces × pièces vendues)
 const lotCalc=()=>{const kk=S.stock.find(x=>x.id===+$("#stk").value);if(kk){const u=kk.prix/kk.qte,q0=Math.max(1,parseInt($("#qte").value)||1);$("#achat").value=(u*q0).toFixed(2);$("#lotc").textContent="Coût par pièce : "+eur(u)+" · achat de cette vente : "+eur(u*q0);if(!$("#piece").value&&!kk.mixed)$("#piece").value=kk.piece;if(kk.mixed)$("#lotc").textContent+=" (coût moyen du lot : ajuste le prix d’achat si besoin)";calc();return}const p=n($("#lotp").value),k=parseInt($("#lotn").value)||0,q=Math.max(1,parseInt($("#qte").value)||1);if(p>0&&k>0){const u=p/k;$("#achat").value=(u*q).toFixed(2);$("#lotc").textContent="Coût par pièce : "+eur(u)+" · achat de cette vente : "+eur(u*q);calc()}else $("#lotc").textContent=""};
 ["lotp","lotn","qte","stk"].forEach(i=>$("#"+i).addEventListener("input",lotCalc));
-$("#imp").onclick=()=>{const keep=[];let c=0;const num=/\s*\d+(?:[.,]\d+)?\s*$/;S.notes.split("\n").forEach(l=>{const m=l.match(/\d+(?:[.,]\d+)?/g);if(m&&m.length>=2){const s={id:Date.now()+c++,date:today(),site:"eBay",piece:l.replace(num,"").replace(num,"").trim(),nom:"",pays:"",suivi:"",achat:n(m[m.length-2]),port:0,vente:n(m[m.length-1]),statut:"À expédier",virmt:"",lot:/\blot\b/i.test(l)?"1":"0",qte:1};S.sales.push(s);pushSale(s)}else keep.push(l)});if(!c){toast("Aucune ligne à importer");return}S.notes=keep.join("\n");$("#notes").value=S.notes;save();pushMeta();renderAll();toast(c+" vente"+(c>1?"s":"")+" créée"+(c>1?"s":""))};
+$("#imp").onclick=()=>{const keep=[];let c=0;const num=/\s*\d+(?:[.,]\d+)?\s*$/;S.notes.split("\n").forEach(l=>{const m=l.match(/\d+(?:[.,]\d+)?/g);if(m&&m.length>=2){const s={id:Date.now()+c++,date:today(),site:"eBay",piece:l.replace(num,"").replace(num,"").trim(),nom:"",pays:"",suivi:"",achat:n(m[m.length-2]),port:0,vente:n(m[m.length-1]),statut:"À expédier",virmt:"",lot:/\blot\b/i.test(l)?"1":"0",qte:1};S.sales.push(s);}else keep.push(l)});if(!c){toast("Aucune ligne à importer");return}S.notes=keep.join("\n");$("#notes").value=S.notes;save();renderAll();toast(c+" vente"+(c>1?"s":"")+" créée"+(c>1?"s":""))};
 $("#bilan").addEventListener("change",e=>{if(e.target.id==="per"){per=e.target.value;renderBilan()}});
 function renderBilan(){
   const t=today(),d30=new Date(Date.now()-30*864e5).toISOString().slice(0,10);
@@ -297,7 +268,7 @@ function renderBilan(){
   `<div class="card"><h2>Suivi des colis</h2>${["À expédier","Expédié","Livré"].map(k=>line(k,st[k]||0)).join("")}${line("Virements en attente",att.length+" · "+eur(att.reduce((a,s)=>a+s.vente,0)))}</div>`;
 }
 init();
-setupSync();
+$("#sync").textContent=" · Sauvegardé dans ce navigateur";
 </script>
 </body>
 </html>
