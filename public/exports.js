@@ -47,7 +47,7 @@ const carnetExports = (() => {
     const unique = rows => new Set(rows.map(row=>row.id)).size === rows.length;
     const stock = data.stock ?? [];
     if (!data.sales.every(s=>s && id(s.id) && date(s.date) && ['piece','site'].every(k=>textValue(s[k]))
-      && ['nom','pays','suivi','statut','lot'].every(k=>s[k] === undefined || textValue(s[k]))
+      && ['nom','pays','suivi','statut','lot','quality'].every(k=>s[k] === undefined || textValue(s[k]))
       && ['achat','port','vente'].every(k=>number(s[k]))
       && ['virmt','fdp','stk'].every(k=>s[k] === undefined || s[k] === '' || number(s[k]))
       && (s.qte === undefined || id(s.qte))) || !unique(data.sales)) fail();

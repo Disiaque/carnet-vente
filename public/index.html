@@ -111,7 +111,7 @@ label{display:block;font-size:14px;color:var(--mu);margin:0 0 4px}
   <div class="grid">
     <div><label>Date</label><input id="date" type="date"></div>
     <div><label>Site</label><select id="site"><option>eBay</option><option>LBC</option><option>Facebook</option></select></div>
-    <div class="full"><label>Dénomination</label><input id="piece" list="dl-p" autocomplete="off" placeholder="Ex. 2 € BE Monaco 2025"></div><select id="lot" class="hide"><option value="0">0</option><option value="1">1</option></select><div class="full"><label>Nombre de pièces (1 = à l’unité, plus = lot)</label><input id="qte" type="number" min="1" inputmode="numeric"></div>
+    <div class="full"><label>Dénomination</label><input id="piece" list="dl-p" autocomplete="off" placeholder="Ex. 2 € Monaco 2025"></div><div class="full"><label for="quality">Qualité de la pièce</label><select id="quality"></select></div><select id="lot" class="hide"><option value="0">0</option><option value="1">1</option></select><div class="full"><label>Nombre de pièces (1 = à l’unité, plus = lot)</label><input id="qte" type="number" min="1" inputmode="numeric"></div>
     <div class="full"><label>Acheteur (facultatif)</label><input id="nom" autocomplete="off"></div>
     <div><label>Pays acheteur</label><input id="pays" list="dl-c" autocomplete="off"></div>
     <div><label>N° de suivi (facultatif)</label><input id="suivi" autocapitalize="characters" autocomplete="off"></div>
@@ -141,6 +141,14 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const fee=(site,v)=>v*(n(S.fees[site])/100);
 const net=s=>s.virmt>0?s.virmt:s.vente-fee(s.site,s.vente);
 const profit=s=>net(s)-s.achat-s.port;
+const qualityLabels = {BE:"BE — Belle Épreuve",BU:"BU — Brillant Universel",UNC:"UNC — Non circulée",FDC:"FDC — Fleur de coin",BS:"BS — Brillant Standard",PROOF:"Proof",AUTRE:"Autre"};
+const qualityOf = sale => Object.hasOwn(qualityLabels,sale.quality)
+  ? sale.quality
+  : (sale.piece?.match(/\b(BE|BU|UNC|FDC|BS|Proof)\b/i)?.[0] || "").toUpperCase();
+const qualitySelect = $("#quality");
+qualitySelect.innerHTML = '<option value="">Non renseignée (détection via le titre)</option>' +
+  Object.entries(qualityLabels).map(([code,label])=>'<option value="'+code+'">'+label+'</option>').join("");
+
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const fd=d=>d?esc(String(d).split("-").reverse().join("/")):"";
 const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)};
@@ -148,8 +156,8 @@ const sg=v=>`<span class="${v>=0?"pos":"neg"}">${v>0?"+":""}${eur(v)}</span>`;
 
 function renderList(){
   const q=$("#q").value.toLowerCase(), f=$("#fs").value;
-  const num={};[...S.sales].sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id).forEach((s,i)=>num[s.id]=i+1);const arr=S.sales.filter(s=>(!f||s.site===f||s.statut===f||(f==="Virement attendu"&&!(s.virmt>0))||(f==="Achat manquant"&&!(s.achat>0)))&&(!q||[s.piece,s.nom,s.suivi,s.pays].join(" ").toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
-  $("#list").innerHTML=arr.length?arr.map(s=>`<button class="sale" data-id="${esc(s.id)}"><div><div class="t">N°${num[s.id]} · ${esc(s.piece)||"Sans nom"}</div><div class="m"><span class="tag">${esc(s.site)}</span><span class="tag">${esc(s.statut||"À expédier")}</span>${s.lot==="1"?`<span class="tag">Lot ×${esc(s.qte||1)}</span>`:""}${s.achat>0?"":`<span class="tag" style="color:var(--ko)">achat ?</span>`}${fd(s.date)} · ${esc(s.nom)||"—"}${s.pays?" · "+esc(s.pays):""}</div></div><div class="r"><b>${sg(profit(s))}</b><div class="m">${s.qte>1?eur(profit(s)/s.qte)+"/pièce · ":""}vendu ${eur(s.vente)} · ${s.virmt>0?"reçu":"virement attendu"}</div></div></button>`).join(""):`<div class="empty">${S.sales.length?"Aucun résultat.":"Aucune vente pour l’instant.<br>Appuie sur + pour ajouter la première."}</div>`;
+  const num={};[...S.sales].sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id).forEach((s,i)=>num[s.id]=i+1);const arr=S.sales.filter(s=>(!f||s.site===f||s.statut===f||(f==="Virement attendu"&&!(s.virmt>0))||(f==="Achat manquant"&&!(s.achat>0)))&&(!q||[s.piece,s.nom,s.suivi,s.pays,qualityOf(s)].join(" ").toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  $("#list").innerHTML=arr.length?arr.map(s=>`<button class="sale" data-id="${esc(s.id)}"><div><div class="t">N°${num[s.id]} · ${esc(s.piece)||"Sans nom"}</div><div class="m"><span class="tag">${esc(s.site)}</span>${qualityOf(s)?`<span class="tag">${esc(qualityOf(s))}</span>`:""}<span class="tag">${esc(s.statut||"À expédier")}</span>${s.lot==="1"?`<span class="tag">Lot ×${esc(s.qte||1)}</span>`:""}${s.achat>0?"":`<span class="tag" style="color:var(--ko)">achat ?</span>`}${fd(s.date)} · ${esc(s.nom)||"—"}${s.pays?" · "+esc(s.pays):""}</div></div><div class="r"><b>${sg(profit(s))}</b><div class="m">${s.qte>1?eur(profit(s)/s.qte)+"/pièce · ":""}vendu ${eur(s.vente)} · ${s.virmt>0?"reçu":"virement attendu"}</div></div></button>`).join(""):`<div class="empty">${S.sales.length?"Aucun résultat.":"Aucune vente pour l’instant.<br>Appuie sur + pour ajouter la première."}</div>`;
   const tot=S.sales.reduce((a,s)=>a+profit(s),0), m=today().slice(0,7), mo=S.sales.filter(s=>s.date.startsWith(m)).reduce((a,s)=>a+profit(s),0);
   $("#hero").innerHTML=`<div><span>Bénéfice total</span><b class="num">${sg(tot)}</b></div><div><span>Ce mois-ci</span><b class="num">${sg(mo)}</b></div><div><span>Ventes</span><b class="num">${S.sales.length}</b></div><div><span>Virements à recevoir</span><b class="num">${eur(S.sales.filter(s=>!(s.virmt>0)).reduce((a,s)=>a+s.vente,0))}</b></div>`;
   $("#sub").textContent=S.sales.length+" vente"+(S.sales.length>1?"s":"")+" enregistrée"+(S.sales.length>1?"s":"");
@@ -175,11 +183,12 @@ function calc(){
   const s=cur();const p=profit(s);$("#pval").innerHTML=sg(p)+(s.qte>1?`<small style="display:block;font-size:14px;font-weight:500;text-align:right">${eur(p/s.qte)} par pièce</small>`:"");
   $("#pdet").textContent=(s.virmt>0?"reçu "+eur(s.virmt)+" (frais eBay "+eur(s.vente-s.virmt)+")":"vente "+eur(s.vente)+(fee(s.site,s.vente)?" − "+eur(fee(s.site,s.vente))+" comm.":""))+" − achat "+eur(s.achat)+" − port "+eur(s.port);
 }
-function cur(){return{id:editId||Date.now(),date:$("#date").value||today(),site:$("#site").value,piece:$("#piece").value.trim(),nom:$("#nom").value.trim(),pays:$("#pays").value.trim(),suivi:$("#suivi").value.trim().toUpperCase(),achat:n($("#achat").value),port:n($("#port").value),vente:n($("#vente").value),statut:$("#statut").value,virmt:n($("#virmt").value),fdp:n($("#fdp").value),stk:+$("#stk").value||"",lot:(parseInt($("#qte").value)||1)>1?"1":"0",qte:Math.max(1,parseInt($("#qte").value)||1)}}
+function cur(){return{id:editId||Date.now(),date:$("#date").value||today(),site:$("#site").value,piece:$("#piece").value.trim(),quality:qualitySelect.value,nom:$("#nom").value.trim(),pays:$("#pays").value.trim(),suivi:$("#suivi").value.trim().toUpperCase(),achat:n($("#achat").value),port:n($("#port").value),vente:n($("#vente").value),statut:$("#statut").value,virmt:n($("#virmt").value),fdp:n($("#fdp").value),stk:+$("#stk").value||"",lot:(parseInt($("#qte").value)||1)>1?"1":"0",qte:Math.max(1,parseInt($("#qte").value)||1)}}
 function openForm(id){
   editId=id||null;const s=S.sales.find(x=>x.id===id)||{date:today(),site:"eBay",pays:S.lastCountry,piece:"",nom:"",suivi:"",achat:"",port:"",vente:"",statut:"À expédier",virmt:"",lot:"0",qte:1};
   $("#mt").textContent=id?"Modifier la vente":"Nouvelle vente";
   ["date","site","piece","nom","pays","suivi","achat","port","vente","statut","virmt","lot","qte","fdp"].forEach(k=>$("#"+k).value=s[k]||(k==="statut"?"À expédier":k==="qte"?1:k==="lot"?"0":""));
+  qualitySelect.value=qualityOf(s);
   fillStk(s.stk);fillChips();$("#lotp").value="";$("#lotn").value="";$("#lotc").textContent="";$("#del").classList.toggle("hide",!id);$("#track").classList.toggle("hide",!s.suivi);
   $("#modal").classList.add("open");calc();
 }
@@ -204,8 +213,8 @@ $("#xcsv").onclick=async()=>{
   button.disabled=true;
   try {
     const sales=[...S.sales].sort((a,b)=>a.date.localeCompare(b.date));
-    const ventes=[["Date","Pièce","Site","Acheteur","Suivi","Pays","Achat (€)","Port réel (€)","Port facturé (€)","Vente port inclus (€)","Statut","Virement reçu (€)","Quantité","Bénéfice (€)","Référence stock"],
-      ...sales.map(s=>[s.date,s.piece,s.site,s.nom,s.suivi,s.pays,s.achat,s.port,s.fdp,s.vente,s.statut,s.virmt>0?s.virmt:"",s.qte||1,profit(s),s.stk])];
+    const ventes=[["Date","Pièce","Site","Acheteur","Suivi","Pays","Achat (€)","Port réel (€)","Port facturé (€)","Vente port inclus (€)","Statut","Virement reçu (€)","Quantité","Bénéfice (€)","Référence stock","Qualité de la pièce"],
+      ...sales.map(s=>[s.date,s.piece,s.site,s.nom,s.suivi,s.pays,s.achat,s.port,s.fdp,s.vente,s.statut,s.virmt>0?s.virmt:"",s.qte||1,profit(s),s.stk,qualityOf(s)])];
     const notes=[["Notes"],...(S.notes||"").split("\n").map(line=>[line])];
     const stock=[["Référence","Date","Désignation","Pièces achetées","Prix total (€)","Coût par pièce (€)","Pièces restantes","Lot mélangé"],
       ...S.stock.map(k=>[k.id,k.date,k.piece,k.qte,k.prix,k.prix/k.qte,rem(k),k.mixed?"Oui":"Non"])];
@@ -306,7 +315,7 @@ function renderBilan(){
   $("#bilan").innerHTML=sel+
   `<div class="card"><h2>Résumé</h2>${line("Bénéfice total",sg(tot))}${line("Chiffre d’affaires",eur(ca))}${line("Marge sur ventes",ca?pc(tot/ca*100):"—")}${line("Bénéfice moyen par pièce",sg(tot/A.reduce((a,s)=>a+(s.qte||1),0)))}${line("Pièces vendues",A.reduce((a,s)=>a+(s.qte||1),0))}${line("Bénéfice moyen par vente",sg(tot/A.length))}${line("Vente moyenne",eur(ca/A.length))}${line("Retour sur achat",ach?pc(tot/ach*100):"—")}${line("Frais eBay (total − virement)",eur(A.filter(s=>s.virmt>0).reduce((a,s)=>a+s.vente-s.virmt,0)))}${line("Ventes sans prix d’achat",A.filter(s=>!(s.achat>0)).length)}${(()=>{const Z=A.filter(s=>s.fdp>0);if(!Z.length)return"";const a=Z.reduce((t,s)=>t+s.fdp,0),b=Z.reduce((t,s)=>t+s.port,0);return line("Port facturé aux acheteurs",eur(a))+line("Écart sur le port (facturé − réel)",sg(a-b))})()}${line("Port réel payé",eur(port)+(ca?" ("+pc(port/ca*100)+" du CA)":""))}</div>`+
   `<div class="card"><h2>Par site de vente</h2>${bars(sites,r=>r[0],r=>r[1].pf,r=>`${r[1].n} vente${r[1].n>1?"s":""} · CA ${eur(r[1].ca)} · marge ${r[1].ca?pc(r[1].pf/r[1].ca*100):"—"} · moy. ${eur(r[1].pf/r[1].n)}`)}</div>`+
-  `<div class="card"><h2>Frais eBay et promotions</h2>${(()=>{const F=A.filter(s=>s.virmt>0&&s.vente>0).map(s=>({f:s.vente-s.virmt,p:(s.vente-s.virmt)/s.vente*100,pr:profit(s)}));if(!F.length)return`<div class="m">Renseigne le virement reçu pour voir tes frais.</div>`;const hi=F.filter(x=>x.p>5),lo=F.filter(x=>x.p<=5),sum=a=>a.reduce((t,x)=>t+x.f,0),avg=(a,k)=>a.length?a.reduce((t,x)=>t+x[k],0)/a.length:0;return line("Total des frais",eur(sum(F)))+line("Frais moyens",pc(avg(F,"p")))+line("Frais > 5 % (promo probable)",hi.length+" ventes · bénéfice moy. "+eur(avg(hi,"pr")))+line("Frais ≤ 5 %",lo.length+" ventes · bénéfice moy. "+eur(avg(lo,"pr")))})()}</div>`+`<div class="card"><h2>À l’unité ou en lot</h2>${bars(grp(s=>s.lot==="1"?"Lots":"À l’unité"),r=>r[0],r=>r[1].pf,r=>`${r[1].n} vente${r[1].n>1?"s":""} · moy. ${eur(r[1].pf/r[1].n)}`)}</div>`+`<div class="card"><h2>Par qualité (BE, BU, UNC…)</h2>${bars(grp(s=>((s.piece.match(/\b(BE|BU|UNC|FDC|BS|Proof)\b/i)||[])[0]||"").toUpperCase()),r=>r[0],r=>r[1].pf,r=>`${r[1].n} vente${r[1].n>1?"s":""} · moy. ${eur(r[1].pf/r[1].n)}`)}</div>`+`<div class="card"><h2>Évolution mensuelle</h2>${bars(mois,r=>r[0],r=>r[1])}</div>`+
+  `<div class="card"><h2>Frais eBay et promotions</h2>${(()=>{const F=A.filter(s=>s.virmt>0&&s.vente>0).map(s=>({f:s.vente-s.virmt,p:(s.vente-s.virmt)/s.vente*100,pr:profit(s)}));if(!F.length)return`<div class="m">Renseigne le virement reçu pour voir tes frais.</div>`;const hi=F.filter(x=>x.p>5),lo=F.filter(x=>x.p<=5),sum=a=>a.reduce((t,x)=>t+x.f,0),avg=(a,k)=>a.length?a.reduce((t,x)=>t+x[k],0)/a.length:0;return line("Total des frais",eur(sum(F)))+line("Frais moyens",pc(avg(F,"p")))+line("Frais > 5 % (promo probable)",hi.length+" ventes · bénéfice moy. "+eur(avg(hi,"pr")))+line("Frais ≤ 5 %",lo.length+" ventes · bénéfice moy. "+eur(avg(lo,"pr")))})()}</div>`+`<div class="card"><h2>À l’unité ou en lot</h2>${bars(grp(s=>s.lot==="1"?"Lots":"À l’unité"),r=>r[0],r=>r[1].pf,r=>`${r[1].n} vente${r[1].n>1?"s":""} · moy. ${eur(r[1].pf/r[1].n)}`)}</div>`+`<div class="card"><h2>Par qualité (BE, BU, UNC…)</h2>${bars(grp(qualityOf),r=>r[0],r=>r[1].pf,r=>`${r[1].n} vente${r[1].n>1?"s":""} · moy. ${eur(r[1].pf/r[1].n)}`)}</div>`+`<div class="card"><h2>Évolution mensuelle</h2>${bars(mois,r=>r[0],r=>r[1])}</div>`+
   `<div class="card"><h2>Pièces les plus rentables</h2>${bars(pieces,r=>r[0].charAt(0).toUpperCase()+r[0].slice(1),r=>r[1].pf,r=>`${r[1].n} vendue${r[1].n>1?"s":""} · moy. ${eur(r[1].pf/r[1].n)}`)}</div>`+
   `<div class="card"><h2>Pays des acheteurs</h2>${bars(pays,r=>r[0],r=>r[1].pf,r=>`${r[1].n} vente${r[1].n>1?"s":""} · CA ${eur(r[1].ca)}`)}</div>`+
   `<div class="card"><h2>Records</h2>${line("Meilleure vente",rec(best))}${line("Moins bonne vente",rec(worst))}</div>`+
