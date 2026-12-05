@@ -31,6 +31,7 @@ tags: [accueil]
 | [[ADR-0008-versions-par-tags]]           | Versions par tags git, `archive/` figé                          | acceptée |
 | [[ADR-0009-relecture-et-coffre]]         | Relecture par agents et coffre projet                           | acceptée |
 | [[ADR-0010-fusion-premier-rattachement]] | Fusion au premier rattachement, suspension plutôt qu'écrasement | acceptée |
+| [[ADR-0011-compte-github-comesaignol]]   | Repo GitHub sur le compte comesaignol                           | acceptée |
 
 ## Commandes Claude Code
 
