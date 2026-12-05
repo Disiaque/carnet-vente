@@ -7,6 +7,7 @@ tags: [accueil]
 ## État
 
 - Version courante : **v0.5.0** — serveur local, API et base SQLite, synchro iPhone ↔ PC.
+- Code : [comesaignol/carnet-vente](https://github.com/comesaignol/carnet-vente) (privé, CI verte), voir [[ADR-0011-compte-github-comesaignol]].
 - Prochain jalon : PWA puis déploiement Vercel (voir [[Roadmap]]).
 - Travail en cours et à faire : [[Tâches]].
 

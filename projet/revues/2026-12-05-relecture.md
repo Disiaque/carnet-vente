@@ -12,7 +12,7 @@ Première relecture de toute la codebase (≈ 1 100 lignes de code hors `jszip`,
 
 On retient **27 constats** : 1 bloquant, 7 importants, 19 mineurs. Le point faible est l'**initialisation de la synchro** dans `public/sync.js`. Plusieurs chemins peuvent remplacer un carnet local non vide par l'état du serveur, sans filet de sécurité. Côté concision, il y a peu de volume en trop. Il reste du code mort hérité, des valeurs par défaut écrites en 4 endroits, et des règles répétées entre CONTRIBUTING, CLAUDE.md, les ADR et le modèle de PR.
 
-Un constat a été corrigé tout de suite parce qu'il cassait l'outillage de cette même session : les variables `{{date}}` des modèles, abîmées par Prettier (commit `b01e9cf`).
+Un constat a été corrigé tout de suite parce qu'il cassait l'outillage de cette même session : les variables `{{date}}` des modèles, abîmées par Prettier (commit `d4b4981`).
 
 ## Constats retenus
 
@@ -55,7 +55,7 @@ Un constat a été corrigé tout de suite parce qu'il cassait l'outillage de cet
 ## Constats écartés
 
 - **Supprimer `scripts/migrate.js`** (concision) : gardé. Il permet de migrer la base Turso depuis le poste avant un déploiement, pour un coût de 5 lignes.
-- **Modèles `{{date}}` cassés par Prettier** (docs, important) : déjà corrigé (`b01e9cf`), `projet/modeles/` est maintenant exclu de Prettier.
+- **Modèles `{{date}}` cassés par Prettier** (docs, important) : déjà corrigé (`d4b4981`), `projet/modeles/` est maintenant exclu de Prettier.
 
 ## Suites
 

@@ -10,6 +10,7 @@ kanban-plugin: board
 - [ ] Importer les données réelles (sauvegarde JSON de l'ancienne app)
 - [ ] Limiter les tentatives de connexion ([[ADR-0004-mot-de-passe-unique]])
 - [ ] Reformater `public/index.html` (PR dédiée, sans changement de comportement)
+- [ ] Intégrer au repo les tests navigateur de la synchro (Playwright : parcours complet + 8 scénarios de perte de données), lancés par la CI
 
 ## En cours
 
