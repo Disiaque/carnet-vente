@@ -3,7 +3,7 @@ import globals from 'globals';
 
 export default [
   {
-    // Code historique compact (index.html, exports.js) et bibliothèque vendorisée : hors lint pour l'instant
+    // Code historique compact (exports.js) et bibliothèque vendorisée : hors lint pour l'instant
     ignores: ['node_modules/', 'archive/', 'public/jszip.min.js', 'public/exports.js', '.vercel/'],
   },
   js.configs.recommended,

@@ -28,16 +28,16 @@ Au premier lancement, si le serveur est vide et que le navigateur contient déj�
 
 ## Commandes
 
-| Commande                                   | Rôle                                          |
-| ------------------------------------------ | --------------------------------------------- |
-| `npm run dev`                              | Serveur local avec rechargement auto (`src/`) |
-| `npm start`                                | Serveur local sans rechargement               |
-| `npm test`                                 | Tests (`node:test`)                           |
-| `npm test -- --test-name-pattern="import"` | Un seul test (par nom)                        |
-| `npm run lint` / `npm run format`          | ESLint / Prettier                             |
-| `npm run check`                            | Lint, format et tests (comme la CI)           |
-| `npm run db:migrate`                       | Applique les migrations SQL                   |
-| `npm run db:import -- fichier.json`        | Remplace la base par une sauvegarde JSON      |
+| Commande                                   | Rôle                                                     |
+| ------------------------------------------ | -------------------------------------------------------- |
+| `npm run dev`                              | Serveur local, redémarre si `src/` ou `server.js` change |
+| `npm start`                                | Serveur local sans rechargement                          |
+| `npm test`                                 | Tests (`node:test`)                                      |
+| `npm test -- --test-name-pattern="import"` | Un seul test (par nom)                                   |
+| `npm run lint` / `npm run format`          | ESLint / Prettier                                        |
+| `npm run check`                            | Lint, format et tests (comme la CI)                      |
+| `npm run db:migrate`                       | Applique les migrations SQL                              |
+| `npm run db:import -- fichier.json`        | Remplace la base par une sauvegarde JSON                 |
 
 ## Variables d'environnement
 
@@ -66,7 +66,7 @@ Cette partie est préparée mais pas encore testée en production.
 
 ```
 public/      app (index.html), validate.js (règles partagées), sync.js, exports.js
-src/         API Hono : app.js (routes), store.js (SQL), auth.js, db.js (connexion + migrations)
+src/         API Hono : app.js (routes), store.js (SQL), auth.js, db.js (connexion + migrations), runtime.js (démarrage commun)
 api/         point d'entrée Vercel
 migrations/  schéma SQL versionné
 scripts/     migrate, import

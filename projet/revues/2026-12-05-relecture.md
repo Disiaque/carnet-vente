@@ -10,7 +10,7 @@ tags: [revue]
 
 Première relecture de toute la codebase (≈ 1 100 lignes de code hors `jszip`, la doc et le coffre). Les contrats entre modules sont cohérents : hooks `sync(...)` sur chaque mutation, `window.carnet`, éléments DOM, validation partagée, schéma SQL ↔ `store.js`, index des ADR, liens du coffre, variables d'env et scripts npm.
 
-On retient **26 constats** : 1 bloquant, 8 importants, 17 mineurs. Le point faible est l'**initialisation de la synchro** dans `public/sync.js`. Plusieurs chemins peuvent remplacer un carnet local non vide par l'état du serveur, sans filet de sécurité. Côté concision, il y a peu de volume en trop. Il reste du code mort hérité, des valeurs par défaut écrites en 4 endroits, et des règles répétées entre CONTRIBUTING, CLAUDE.md, les ADR et le modèle de PR.
+On retient **27 constats** : 1 bloquant, 7 importants, 19 mineurs. Le point faible est l'**initialisation de la synchro** dans `public/sync.js`. Plusieurs chemins peuvent remplacer un carnet local non vide par l'état du serveur, sans filet de sécurité. Côté concision, il y a peu de volume en trop. Il reste du code mort hérité, des valeurs par défaut écrites en 4 endroits, et des règles répétées entre CONTRIBUTING, CLAUDE.md, les ADR et le modèle de PR.
 
 Un constat a été corrigé tout de suite parce qu'il cassait l'outillage de cette même session : les variables `{{date}}` des modèles, abîmées par Prettier (commit `b01e9cf`).
 
@@ -56,3 +56,12 @@ Un constat a été corrigé tout de suite parce qu'il cassait l'outillage de cet
 
 - **Supprimer `scripts/migrate.js`** (concision) : gardé. Il permet de migrer la base Turso depuis le poste avant un déploiement, pour un coût de 5 lignes.
 - **Modèles `{{date}}` cassés par Prettier** (docs, important) : déjà corrigé (`b01e9cf`), `projet/modeles/` est maintenant exclu de Prettier.
+
+## Suites
+
+Les 27 constats ont été corrigés le jour même sur la branche `fix/relecture-initiale`.
+
+- Pour la synchro, la décision prise est [[ADR-0010-fusion-premier-rattachement]] : fusion au premier rattachement d'un appareil, et suspension de la synchro plutôt qu'écrasement.
+- Les cinq scénarios de perte de données sont vérifiés par un test navigateur de bout en bout.
+- La base de tests passe de 17 à 21 tests.
+- `public/index.html` garde ses propres valeurs par défaut pour `S`. C'est un script classique qui doit fonctionner avant le chargement du module de validation (ADR-0001). Les autres doublons de valeurs par défaut ont disparu.

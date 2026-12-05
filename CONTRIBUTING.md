@@ -6,7 +6,7 @@
 2. Garder des commits petits, au format [Conventional Commits](https://www.conventionalcommits.org/fr/) :
    `feat: export du stock en CSV`, `fix: bénéfice faux pour les lots`, `docs: …`, `test: …`, `refactor: …`, `chore: …`.
 3. Lancer `npm run check` avant de pousser.
-4. Ouvrir une Pull Request vers `main`. La CI (lint, format, tests) doit être verte. Vercel fournit une URL de preview pour tester sur téléphone.
+4. Ouvrir une Pull Request vers `main`. La CI (lint, format, tests) doit être verte. Une fois le déploiement Vercel en place (v0.6), chaque PR aura une URL de preview pour tester sur téléphone.
 5. Merger en « squash » ; la branche est ensuite supprimée.
 
 `main` doit toujours être déployable.
@@ -22,10 +22,8 @@ git push --follow-tags
 
 ## Règles du projet
 
-- **Compatibilité des données** : les carnets existants (localStorage, sauvegardes JSON, base) doivent continuer à s'ouvrir. Un nouveau champ est facultatif et a une valeur par défaut. La clé `carnet-ventes-v1` ne change pas.
-- **Validation unique** : les règles sur les ventes et le stock sont dans `public/validate.js`, utilisé par le navigateur et l'API. Un nouveau champ se valide là, nulle part ailleurs.
-- **Migrations SQL** : tout changement de schéma passe par un nouveau fichier `migrations/NNN_description.sql`. On ne modifie jamais une migration déjà appliquée.
-- **Synchronisation** : toute modification du carnet dans `index.html` appelle `save()` puis le hook `sync(...)` correspondant (`pushSale`, `dropSale`, `pushStock`, `dropStock`, `pushMeta`, `importAll`).
+- **Compatibilité des données** : les carnets existants (localStorage, sauvegardes JSON, base) doivent toujours s'ouvrir.
+- **Règles techniques** (validation, migrations, synchro) : voir les ADR 0002, 0006 et 0007 dans [`projet/decisions/`](projet/decisions/), et la liste de vérification du modèle de PR.
 - **Décisions** : les décisions structurantes sont des ADR dans `projet/decisions/` (coffre Obsidian `projet/`, qui porte aussi la roadmap et les tâches). Une PR qui change une décision ajoute une ADR qui remplace l'ancienne (`/decision`).
 - **Langue** : interface en français, tutoiement.
 - **Secrets** : uniquement dans `.env` (local) ou dans les variables Vercel, jamais commités.

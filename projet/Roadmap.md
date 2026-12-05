@@ -14,11 +14,8 @@ API Hono, SQLite, synchro hors ligne, mot de passe, outillage et CI. [[ADR-0002-
 
 ## v0.6 — PWA et mise en ligne
 
-- Repo GitHub privé, CI active.
-- Manifeste, service worker, icônes (installable sur l'écran d'accueil iPhone).
-- Déploiement Vercel + base Turso ; reprise des données réelles.
+L'app installable sur l'iPhone, en ligne sur Vercel avec Turso, avec les données réelles. Détail dans [[Tâches]].
 
 ## Plus tard
 
-- Reformater et découper `public/index.html`.
-- Limitation des tentatives de connexion.
+Dette technique et durcissement, voir [[Tâches]].
