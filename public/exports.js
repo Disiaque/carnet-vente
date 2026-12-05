@@ -35,25 +35,10 @@ const carnetExports = (() => {
     link.remove();
     setTimeout(()=>URL.revokeObjectURL(url),30000);
   }
+  // La validation vit dans validate.js (partagée avec l'API) et est exposée par sync.js.
   function readBackup(text) {
-    const parsed = JSON.parse(text);
-    const data = parsed?.format === 'carnet-ventes' && parsed.version === 1 ? parsed.data : parsed;
-    const fail = () => { throw new Error('Fichier de sauvegarde invalide.'); };
-    if (!data || !Array.isArray(data.sales) || (data.stock !== undefined && !Array.isArray(data.stock))) fail();
-    const textValue = value => typeof value === 'string';
-    const date = value => textValue(value) && /^\d{4}-\d{2}-\d{2}$/.test(value);
-    const number = value => typeof value === 'number' && Number.isFinite(value);
-    const id = value => Number.isSafeInteger(value) && value > 0;
-    const unique = rows => new Set(rows.map(row=>row.id)).size === rows.length;
-    const stock = data.stock ?? [];
-    if (!data.sales.every(s=>s && id(s.id) && date(s.date) && ['piece','site'].every(k=>textValue(s[k]))
-      && ['nom','pays','suivi','statut','lot','quality'].every(k=>s[k] === undefined || textValue(s[k]))
-      && ['achat','port','vente'].every(k=>number(s[k]))
-      && ['virmt','fdp','stk'].every(k=>s[k] === undefined || s[k] === '' || number(s[k]))
-      && (s.qte === undefined || id(s.qte))) || !unique(data.sales)) fail();
-    if (!stock.every(k=>k && id(k.id) && date(k.date) && textValue(k.piece) && id(k.qte) && number(k.prix)) || !unique(stock)) fail();
-    const fees = Object.fromEntries(['eBay','LBC','Facebook'].map(key=>[key,number(data.fees?.[key]) ? data.fees[key] : 0]));
-    return {sales:data.sales,stock,fees,notes:textValue(data.notes) ? data.notes : '',lastCountry:textValue(data.lastCountry) ? data.lastCountry : 'France',round:number(data.round) ? data.round : 0};
+    if (!window.carnetValidate) throw new Error('Validation indisponible : ouvre le carnet via le serveur.');
+    return window.carnetValidate.readBackup(text);
   }
   return {workbook,download,readBackup};
 })();
