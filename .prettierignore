@@ -8,3 +8,5 @@ public/exports.js
 public/jszip.min.js
 # Format imposé par le plugin Obsidian Kanban
 projet/Tâches.md
+# Variables de modèle Obsidian ({{date}}) que Prettier casserait
+projet/modeles/

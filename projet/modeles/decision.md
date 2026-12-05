@@ -1,6 +1,6 @@
 ---
 statut: proposée
-date: { { date } }
+date: {{date}}
 tags: [decision]
 ---
 
