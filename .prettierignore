@@ -1,0 +1,8 @@
+node_modules/
+archive/
+data/
+package-lock.json
+# Code historique compact : sera reformaté dans une itération dédiée
+public/index.html
+public/exports.js
+public/jszip.min.js

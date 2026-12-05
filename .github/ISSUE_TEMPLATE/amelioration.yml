@@ -1,0 +1,15 @@
+name: Amélioration
+description: Une nouvelle fonctionnalité ou une évolution
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Besoin
+      description: Quel problème cela résout-il dans ton suivi des ventes ?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Idée de solution

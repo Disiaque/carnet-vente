@@ -1,0 +1,21 @@
+name: Bug
+description: Quelque chose ne marche pas comme prévu
+labels: [bug]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Ce qui se passe
+      description: Ce que tu as fait, ce que tu attendais, ce qui s'est passé à la place.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Étapes pour reproduire
+      placeholder: "1. Onglet Ventes\n2. …"
+  - type: input
+    id: device
+    attributes:
+      label: Appareil et navigateur
+      placeholder: iPhone 15, Safari / PC, Chrome
