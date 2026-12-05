@@ -46,6 +46,10 @@ Real user data lives in browsers' localStorage, in exported JSON backups, and in
 - New fields are optional with fallbacks; see `qualityOf()` in index.html.
 - The `carnet-ventes-v1` key and the backup envelope `{format:"carnet-ventes",version:1,data}` stay as they are.
 
+## GitHub
+
+The repo is `comesaignol/carnet-vente` (private). **Never use `gh` here**: it is logged in as another account (Disiaque). Use `git` (credentials come from the repo-local helper) or the GitHub API with `curl` and the token in `~/.config/av-toiture/github-token`; never print the token. See ADR-0011.
+
 ## Project management (`projet/`)
 
 `projet/` is an Obsidian vault and the source of truth for decisions, roadmap and tasks; keep it in French.
