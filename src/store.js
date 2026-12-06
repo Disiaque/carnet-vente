@@ -1,62 +1,66 @@
-// Accès aux données : traduit l'état de l'app ({sales, stock, notes, fees, …}) en lignes SQL.
-import { SETTINGS_KEYS, normalizeState } from '../public/validate.js';
+// Accès aux données : enregistrements chiffrés (ADR-0013), toujours filtrés par
+// utilisateur. Le serveur ne voit que des blobs opaques. Le type (sale, stock, meta)
+// ne vient jamais du client ; la colonne kind a un CHECK.
 
-// Liste blanche : le nom de table est inséré tel quel dans le SQL.
-const TABLES = new Set(['sales', 'stock']);
-const table = (name) => {
-  if (!TABLES.has(name)) throw new Error(`Table inconnue : ${name}`);
-  return name;
-};
+import { NOW } from './db.js';
+
+const META_ID = 0;
+/** Quota par compte (nombre et taille des blobs) : borne ce qu'un compte, ou une session volée, peut occuper. */
+export const MAX_RECORDS = 50_000;
+export const MAX_BYTES = 32 * 1024 * 1024;
 
 export function createStore(db) {
-  const upsert = (name, row) => ({
-    sql: `INSERT INTO ${table(name)} (id, date, data) VALUES (?, ?, ?)
-          ON CONFLICT (id) DO UPDATE SET date = excluded.date, data = excluded.data,
-          updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`,
-    args: [row.id, row.date, JSON.stringify(row)],
-  });
-  const metaUpsert = (key, value) => ({
-    sql: 'INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value',
-    args: [key, JSON.stringify(value)],
+  const upsert = (userId, k, id, blob) => ({
+    sql: `INSERT INTO records (user_id, kind, id, blob) VALUES (?, ?, ?, ?)
+          ON CONFLICT (user_id, kind, id) DO UPDATE SET blob = excluded.blob, updated_at = ${NOW}`,
+    args: [userId, k, id, blob],
   });
 
   return {
-    async getState() {
-      const [sales, stock, meta] = await db.batch(
-        [
-          'SELECT data FROM sales ORDER BY date, id',
-          'SELECT data FROM stock ORDER BY date, id',
-          'SELECT key, value FROM meta',
-        ],
-        'read',
-      );
-      // normalizeState complète les réglages absents avec les valeurs par défaut.
-      return normalizeState({
-        sales: sales.rows.map((r) => JSON.parse(r.data)),
-        stock: stock.rows.map((r) => JSON.parse(r.data)),
-        ...Object.fromEntries(meta.rows.map((r) => [r.key, JSON.parse(r.value)])),
+    async getState(userId) {
+      const { rows } = await db.execute({
+        sql: 'SELECT kind, id, blob FROM records WHERE user_id = ? ORDER BY kind, id',
+        args: [userId],
+      });
+      const state = { sales: [], stock: [], meta: null };
+      for (const r of rows) {
+        if (r.kind === 'meta') state.meta = r.blob;
+        else state[r.kind === 'sale' ? 'sales' : 'stock'].push({ id: Number(r.id), blob: r.blob });
+      }
+      return state;
+    },
+    /** Vrai si écrire ce blob (ajout ou remplacement) dépasserait le quota du compte. */
+    async isFull(userId, k, id, blob) {
+      const { rows } = await db.execute({
+        sql: `SELECT COUNT(*) AS n, COALESCE(SUM(LENGTH(blob)), 0) AS bytes,
+                COALESCE(SUM(CASE WHEN kind = ? AND id = ? THEN LENGTH(blob) END), -1) AS here
+              FROM records WHERE user_id = ?`,
+        args: [k, id ?? META_ID, userId],
+      });
+      const { n, bytes, here } = rows[0];
+      const exists = Number(here) >= 0;
+      const count = Number(n) + (exists ? 0 : 1);
+      const size = Number(bytes) - (exists ? Number(here) : 0) + blob.length;
+      return count > MAX_RECORDS || size > MAX_BYTES;
+    },
+    /** Écrit un enregistrement ; la méta n'a pas d'id (id fixe). */
+    async put(userId, k, id, blob) {
+      await db.execute(upsert(userId, k, id ?? META_ID, blob));
+    },
+    async remove(userId, k, id) {
+      await db.execute({
+        sql: 'DELETE FROM records WHERE user_id = ? AND kind = ? AND id = ?',
+        args: [userId, k, id],
       });
     },
-    async put(name, row) {
-      await db.execute(upsert(name, row));
-    },
-    async remove(name, id) {
-      await db.execute({ sql: `DELETE FROM ${table(name)} WHERE id = ?`, args: [id] });
-    },
-    async putMeta(meta) {
-      const stmts = Object.entries(meta).map(([k, v]) => metaUpsert(k, v));
-      if (stmts.length) await db.batch(stmts, 'write');
-    },
-    /** Remplace tout le carnet, de façon atomique. */
-    async replaceAll(state) {
+    /** Remplace tout le carnet de l'utilisateur, de façon atomique. */
+    async replaceAll(userId, { sales, stock, meta }) {
       await db.batch(
         [
-          'DELETE FROM sales',
-          'DELETE FROM stock',
-          'DELETE FROM meta',
-          ...state.sales.map((s) => upsert('sales', s)),
-          ...state.stock.map((k) => upsert('stock', k)),
-          ...SETTINGS_KEYS.map((k) => metaUpsert(k, state[k])),
+          { sql: 'DELETE FROM records WHERE user_id = ?', args: [userId] },
+          ...sales.map((r) => upsert(userId, 'sale', r.id, r.blob)),
+          ...stock.map((r) => upsert(userId, 'stock', r.id, r.blob)),
+          ...(meta ? [upsert(userId, 'meta', META_ID, meta)] : []),
         ],
         'write',
       );

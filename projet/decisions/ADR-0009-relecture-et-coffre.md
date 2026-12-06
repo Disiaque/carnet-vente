@@ -6,6 +6,8 @@ tags: [decision, processus]
 
 # ADR-0009 — Relecture par agents et coffre projet
 
+Complétée par [[ADR-0014-relecteur-securite]] (quatrième relecteur).
+
 ## Contexte
 
 Les décisions se prenaient en conversation sans trace durable, et rien ne garantissait la cohérence ni la concision du code et de la doc.

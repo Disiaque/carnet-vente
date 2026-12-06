@@ -12,8 +12,8 @@ const app = new Hono();
 app.route('/', api);
 app.use('/*', serveStatic({ root: './public' }));
 
-if (!process.env.APP_PASSWORD || !process.env.SESSION_SECRET)
-  console.warn('⚠ APP_PASSWORD / SESSION_SECRET absents : copie .env.example vers .env');
+if (!process.env.SESSION_SECRET)
+  console.warn('⚠ SESSION_SECRET absent : copie .env.example vers .env');
 
 serve({ fetch: app.fetch, port }, () => {
   console.log(`Carnet de ventes : http://localhost:${port}`);

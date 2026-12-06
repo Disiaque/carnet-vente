@@ -1,13 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  hasData,
-  isValidSale,
-  mergeStates,
-  normalizeMeta,
-  normalizeState,
-  readBackup,
-} from '../public/validate.js';
+import { isValidSale, isValidStock, normalizeState, readBackup } from '../public/validate.js';
 import { sale, stockItem } from './helpers.js';
 
 test('accepte une vente complète', () => {
@@ -40,46 +33,8 @@ test('refuse les identifiants en double', () => {
   assert.throws(() => normalizeState({ sales: [sale(), sale()] }), /invalide/);
 });
 
-test('normalizeMeta valide un objet partiel', () => {
-  assert.deepEqual(normalizeMeta({ notes: 'x' }), { notes: 'x' });
-  assert.deepEqual(normalizeMeta({ fees: { eBay: 12.5 } }), {
-    fees: { eBay: 12.5, LBC: 0, Facebook: 0 },
-  });
-  assert.equal(normalizeMeta({ round: 'beaucoup' }), null);
-});
-
-test('hasData compte aussi les notes seules', () => {
-  assert.equal(hasData(normalizeState({ sales: [] })), false);
-  assert.equal(hasData(normalizeState({ sales: [], notes: '2 € BE 15 40' })), true);
-});
-
-test('mergeStates : union par identifiant, version serveur prioritaire, notes ajoutées', () => {
-  const server = normalizeState({ sales: [sale({ id: 1, vente: 50 })], notes: 'serveur' });
-  const local = normalizeState({
-    sales: [sale({ id: 1, vente: 10 }), sale({ id: 2 })],
-    stock: [stockItem()],
-    notes: 'appareil',
-  });
-  const { state, added } = mergeStates(server, local);
-  assert.deepEqual(
-    state.sales.map((s) => [s.id, s.vente]),
-    [
-      [1, 50],
-      [2, 40],
-    ],
-  );
-  assert.equal(state.stock.length, 1);
-  assert.equal(state.notes, 'serveur\nappareil');
-  assert.deepEqual(
-    added.sales.map((s) => s.id),
-    [2],
-  );
-  assert.equal(added.notes, true);
-});
-
-test('mergeStates : notes déjà présentes sur le serveur non dupliquées', () => {
-  const server = normalizeState({ sales: [], notes: 'a\nb' });
-  const { state, added } = mergeStates(server, normalizeState({ sales: [], notes: 'b' }));
-  assert.equal(state.notes, 'a\nb');
-  assert.equal(added.notes, false);
+test('refuse un texte de plus de 1000 caractères dans une vente ou un achat', () => {
+  assert.equal(isValidSale({ ...sale(), nom: 'x'.repeat(1001) }), false);
+  assert.equal(isValidSale({ ...sale(), nom: 'x'.repeat(1000) }), true);
+  assert.equal(isValidStock({ ...stockItem(), piece: 'x'.repeat(1001) }), false);
 });

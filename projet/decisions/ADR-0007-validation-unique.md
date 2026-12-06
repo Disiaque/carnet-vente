@@ -6,6 +6,8 @@ tags: [decision, donnees]
 
 # ADR-0007 — Validation unique dans `public/validate.js`
 
+Restreinte par [[ADR-0013-chiffrement-bout-en-bout]] : la validation ne s'applique plus que dans le navigateur, avant chiffrement ; `window.carnetValidate` sert à la restauration d'`index.html`.
+
 ## Contexte
 
 Les mêmes règles (vente, stock, sauvegarde) sont nécessaires dans le navigateur (restauration) et dans l'API.

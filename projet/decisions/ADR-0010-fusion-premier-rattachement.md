@@ -1,10 +1,12 @@
 ---
-statut: acceptée
+statut: remplacée
 date: 2026-12-05
 tags: [decision, synchro]
 ---
 
 # ADR-0010 — Fusion au premier rattachement, suspension plutôt qu'écrasement
+
+Remplacée par [[ADR-0015-carnet-uniquement-sur-le-serveur]].
 
 ## Contexte
 

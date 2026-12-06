@@ -11,7 +11,7 @@
     "dev": "node --env-file-if-exists=.env --watch-path=src --watch-path=server.js server.js",
     "start": "node --env-file-if-exists=.env server.js",
     "db:migrate": "node --env-file-if-exists=.env scripts/migrate.js",
-    "db:import": "node --env-file-if-exists=.env scripts/import.js",
+    "admin": "node --env-file-if-exists=.env scripts/admin.js",
     "test": "node --test",
     "lint": "eslint .",
     "format": "prettier --write .",
