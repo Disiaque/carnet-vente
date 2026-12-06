@@ -4,11 +4,10 @@ kanban-plugin: board
 
 ## À faire
 
-- [ ] Commit et PR de la branche multi-utilisateurs
-- [ ] Mise en production des données : sauvegarde JSON du carnet actuel (la migration 002 vide les tables en clair), déploiement, `npm run admin -- create` en prod, puis restauration depuis le compte vendeur
+- [ ] **Prochaine session (1/2)** : tester en local toute la branche multi-utilisateurs (PR #3) — checklist dans [[2026-12-06#Prochaine session]]
+- [ ] **Prochaine session (2/2)** : premier déploiement sur Vercel avec Turso (sauvegarde JSON d'abord, fusion de la PR #3, admin créé en prod, restauration) — checklist dans [[2026-12-06#Prochaine session]]
 - [ ] Renouveler le token GitHub comesaignol avant le 2026-12-30 ([[ADR-0011-compte-github-comesaignol]])
 - [ ] PWA : manifeste, service worker (interface seulement, pas les données : [[ADR-0015-carnet-uniquement-sur-le-serveur]]), icônes (corrige aussi le favicon en 404)
-- [ ] Déployer sur Vercel avec Turso et valider `api/index.js` en réel
 - [ ] Reformater `public/index.html` (PR dédiée, sans changement de comportement)
 - [ ] Intégrer au repo les tests navigateur (Playwright, lancés par la CI) : parcours complet, blocage hors ligne et reprise, comptes (première connexion, récupération, déconnexion)
 
@@ -18,6 +17,7 @@ kanban-plugin: board
 
 ## Fait
 
+- [x] Commit et PR de la branche multi-utilisateurs (PR #3)
 - [x] Relecture 3 corrigée : 29 constats (3 importants, 26 mineurs) — [[2026-12-06-relecture-3]]
 - [x] Relecture 2 corrigée : 26 constats (11 importants, 15 mineurs) — [[2026-12-06-relecture-2]]
 - [x] Carnet uniquement sur le serveur : plus rien dans le navigateur sauf la clé, app bloquée hors ligne ([[ADR-0015-carnet-uniquement-sur-le-serveur]])
