@@ -14,12 +14,17 @@ if (!['create', 'password'].includes(command) || !isEmail(email)) {
   console.error('Usage : npm run admin -- create|password e-mail');
   process.exit(1);
 }
+if (!process.stdin.isTTY) {
+  console.error(
+    'Terminal interactif requis (saisie masquée) : lance la commande dans un terminal, pas via « ! » dans Claude Code.',
+  );
+  process.exit(1);
+}
 
 /** Lit une saisie sans l'afficher. */
 function ask(question) {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     const { stdin, stdout } = process;
-    if (!stdin.isTTY) return reject(new Error('Terminal interactif requis'));
     stdout.write(question);
     stdin.setRawMode(true);
     stdin.resume();
@@ -56,14 +61,14 @@ if (command === 'password' && existing?.role !== 'admin') {
   process.exit(1);
 }
 
-const password = await ask('Mot de passe : ');
-if (password.length < MIN_PASSWORD) {
-  console.error(`Au moins ${MIN_PASSWORD} caractères.`);
-  process.exit(1);
-}
-if ((await ask('Confirmation : ')) !== password) {
-  console.error('Les deux saisies diffèrent.');
-  process.exit(1);
+let password;
+for (;;) {
+  password = await ask(`Mot de passe (${MIN_PASSWORD} caractères minimum, rien ne s'affiche) : `);
+  if (password.length < MIN_PASSWORD) {
+    console.error(`Trop court (${password.length} caractères) : recommence.`);
+  } else if ((await ask('Confirmation : ')) !== password) {
+    console.error('Les deux saisies diffèrent : recommence.');
+  } else break;
 }
 
 const credentials = await newCredentials(password);
