@@ -11,7 +11,8 @@
 <style>
 h1,h2,.num,.tabs button{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif}
 .wrap{max-width:860px;margin:0 auto;padding:14px 14px 96px}
-header{display:flex;align-items:center;justify-content:space-between;padding:6px 0 14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0 14px}
+.hbtn{display:flex;gap:8px;flex-shrink:0}.hbtn .btn{padding:10px 12px;line-height:0;min-width:44px;min-height:44px;font-size:18px}
 h1{margin:0;font-size:26px;letter-spacing:.2px}
 .tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
 .tabs button{flex:1;background:none;border:0;color:var(--mu);font-size:17px;font-weight:600;padding:10px 4px;border-radius:8px}
@@ -19,24 +20,27 @@ h1{margin:0;font-size:26px;letter-spacing:.2px}
 .hero{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--ac);border-radius:10px;padding:14px 16px;margin-bottom:12px;display:flex;gap:18px;flex-wrap:wrap}
 .hero div{min-width:110px}
 .hero b{display:block;font-size:30px;line-height:1.1}
-.hero span{color:var(--mu);font-size:14px}
+.hero>div>span{color:var(--mu);font-size:14px}
 .pos{color:var(--ok)}.neg{color:var(--ko)}
 .list{display:grid;gap:8px}
 .sale{display:flex;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;width:100%;text-align:left;color:inherit;font:inherit}
 .sale .t{font-weight:600;font-size:17px}
 .sale .m{color:var(--mu);font-size:14px}
-.sale .r{text-align:right;white-space:nowrap}
+.sale>div:first-child{min-width:0;overflow-wrap:anywhere}
+.sale .r{text-align:right;white-space:nowrap;max-width:48%}
+.sale .r .m{white-space:normal}
 .sale .r b{font-size:21px;font-family:"Barlow Semi Condensed",sans-serif}
 .fab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;border:0;background:var(--ac);color:var(--acx);font-size:34px;line-height:1;z-index:6;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid .full{grid-column:1/-1}
+.grid>div:not(.full){display:flex;flex-direction:column;justify-content:flex-end}
 .prev{background:var(--in);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0;display:flex;justify-content:space-between;align-items:center}
 .prev b{font-size:26px;font-family:"Barlow Semi Condensed",sans-serif}
 .bar{display:flex;align-items:center;gap:10px;margin:8px 0}
 .bar i{display:block;height:10px;border-radius:5px;background:var(--ac);min-width:3px}
 .bar span{min-width:84px}
 .paper{min-height:230px;font-family:Barlow,sans-serif;line-height:1.7;background-image:repeating-linear-gradient(transparent,transparent 26px,var(--line) 27px)}
-.nl{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)}
+.nl{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}.nl>:last-child{text-align:right}
 .empty{text-align:center;color:var(--mu);padding:34px 10px}
 .toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:20px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
 .toast.on{opacity:1}
@@ -45,11 +49,11 @@ h1{margin:0;font-size:26px;letter-spacing:.2px}
 </head>
 <body>
 <div class="wrap">
-  <header><div><h1>Carnet de ventes</h1><div class="sub"><span id="sub"></span><span id="sync"></span></div></div><button class="btn g" id="theme" aria-label="Changer de thème">☾</button></header>
+  <header><div><h1>Carnet de ventes</h1><div class="sub"><span id="sub"></span><span id="sync"></span></div></div><div class="hbtn"><button class="btn g" id="theme" aria-label="Changer de thème">☾</button><button class="btn g hide" id="logout" aria-label="Se déconnecter" title="Se déconnecter"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button></div></header>
 
   <section id="v-ventes">
     <div class="hero" id="hero"></div>
-    <div class="row"><input id="q" type="search" placeholder="Rechercher une pièce, un nom, un suivi…"><select id="fs" style="max-width:170px"><option value="">Tout</option><option>eBay</option><option>LBC</option><option>Facebook</option><option>À expédier</option><option>Expédié</option><option>Livré</option><option>Virement attendu</option><option>Achat manquant</option></select></div>
+    <div class="row"><input id="q" type="search" placeholder="Rechercher une pièce, un nom, un suivi…"><select id="fs" style="max-width:min(170px,40%)"><option value="">Tout</option><option>eBay</option><option>LBC</option><option>Facebook</option><option>À expédier</option><option>Expédié</option><option>Livré</option><option>Virement attendu</option><option>Achat manquant</option></select></div>
     <div class="list" id="list"></div>
   </section>
 
@@ -81,7 +85,7 @@ h1{margin:0;font-size:26px;letter-spacing:.2px}
     <div class="card hide" id="compte">
       <h2>Mon compte</h2>
       <div class="sub" style="margin-bottom:10px">Connecté en tant que <b id="cmail"></b>. Ton compte a été configuré à ta première connexion<span id="csetup"></span> ; ton carnet est chiffré : personne d’autre ne peut le lire. Si ce n’est pas toi qui as choisi ton mot de passe à ce moment-là, télécharge une sauvegarde et demande une réinitialisation.</div>
-      <div class="row" style="flex-wrap:wrap"><button class="btn g" id="cpass">Changer le mot de passe</button><button class="btn g" id="crec">Nouvelle clé de secours</button><button class="btn g" id="logout">Se déconnecter</button></div>
+      <div class="row" style="flex-wrap:wrap"><button class="btn g" id="cpass">Changer le mot de passe</button><button class="btn g" id="crec">Nouvelle clé de secours</button></div>
     </div>
   </section>
 </div>
@@ -107,8 +111,8 @@ h1{margin:0;font-size:26px;letter-spacing:.2px}
   <div class="row"><button class="btn g hide" id="track" style="flex:1">Suivre le colis</button><button class="btn d hide" id="del">Supprimer</button></div>
 </div></div>
 <div class="modal" id="smodal"><div class="sheet"><h2 id="smt">Nouvel achat</h2><div class="grid"><div><label>Date</label><input id="sdate" type="date"></div><div><label>Nombre de pièces</label><input id="sqte" type="number" min="1" inputmode="numeric"></div><div class="full"><label>Désignation</label><input id="spiece" list="dl-p" autocomplete="off" placeholder="Ex. lot 2 € BU 2024"></div><div class="full"><label>Prix total payé (€)</label><input id="sprix" type="number" step="0.01" inputmode="decimal"></div><div class="full"><label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="smix" style="width:auto"> Lot mélangé (pièces différentes, revendues une par une)</label></div></div><div class="sub" id="sinfo" style="margin:10px 0"></div><div class="row"><button class="btn" id="ssave" style="flex:1">Enregistrer</button><button class="btn g" id="scancel">Fermer</button></div><div class="row"><button class="btn d hide" id="sdel">Supprimer</button></div></div></div>
-<div class="modal" id="lmodal"><form class="sheet" id="lform"><h2>Connexion</h2><div class="sub" style="margin-bottom:10px">Connecte-toi pour accéder à ton carnet.</div><label for="lmail">E-mail</label><input id="lmail" type="email" autocomplete="username" required style="margin-bottom:10px"><label for="lpass">Mot de passe</label><input id="lpass" type="password" autocomplete="current-password" required><div class="sub err" id="lerr"></div><div class="row"><button class="btn" type="submit" style="flex:1">Se connecter</button></div><button class="btn g" type="button" id="lforgot" style="margin-top:10px;width:100%">Mot de passe oublié ?</button></form></div>
-<div class="modal" id="omodal"><div class="sheet"><h2 id="otitle"></h2><div class="sub" id="omsg" style="margin-bottom:12px"></div><div class="row"><button class="btn" id="oretry" style="flex:1">Réessayer</button><button class="btn g" id="ologout">Se déconnecter</button></div></div></div>
+<div class="modal lock" id="lmodal"><form class="sheet" id="lform"><h2>Connexion</h2><div class="sub" style="margin-bottom:10px">Connecte-toi pour accéder à ton carnet.</div><label for="lmail">E-mail</label><input id="lmail" type="email" autocomplete="username" required style="margin-bottom:10px"><label for="lpass">Mot de passe</label><input id="lpass" type="password" autocomplete="current-password" required><div class="sub err" id="lerr"></div><div class="row"><button class="btn" type="submit" style="flex:1">Se connecter</button></div><button class="btn g" type="button" id="lforgot" style="margin-top:10px;width:100%">Mot de passe oublié ?</button></form></div>
+<div class="modal lock" id="omodal"><div class="sheet"><h2 id="otitle"></h2><div class="sub" id="omsg" style="margin-bottom:12px"></div><div class="row"><button class="btn" id="oretry" style="flex:1">Réessayer</button><button class="btn g" id="ologout">Se déconnecter</button></div></div></div>
 <datalist id="dl-p"></datalist>
 <datalist id="dl-c"><option>France</option><option>Belgique</option><option>Allemagne</option><option>Espagne</option><option>Italie</option><option>Suisse</option><option>Royaume-Uni</option><option>Pays-Bas</option><option>Portugal</option><option>Luxembourg</option><option>Canada</option><option>États-Unis</option></datalist>
 <div class="toast" id="toast"></div>

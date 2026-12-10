@@ -277,6 +277,7 @@ async function pull() {
   ready = true;
   $('#omodal').classList.remove('open');
   $('#compte').classList.remove('hide');
+  $('#logout').classList.remove('hide');
   statusFromQueue();
 }
 
@@ -307,6 +308,7 @@ function showLogin() {
   $('#oretry').classList.add('hide'); // pas de relance automatique sous la connexion
   carnet().applyState(validate.normalizeState({ sales: [] }));
   $('#compte').classList.add('hide');
+  $('#logout').classList.add('hide');
   forget();
   openLogin();
 }

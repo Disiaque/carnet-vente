@@ -101,7 +101,7 @@ function formModal({ title, intro, fields, submit, cancel = 'Annuler', onSubmit 
       err,
       el('div', { className: 'row' }, buttons),
     ]);
-    const modal = el('div', { className: 'modal open' }, [form]);
+    const modal = el('div', { className: 'modal lock open' }, [form]);
     const close = (value) => {
       modal.remove();
       resolve(value);
@@ -148,7 +148,7 @@ function showRecoveryKey(key) {
       a.click();
       URL.revokeObjectURL(a.href);
     };
-    const modal = el('div', { className: 'modal open' }, [
+    const modal = el('div', { className: 'modal lock open' }, [
       el('div', { className: 'sheet' }, [
         el('h2', { textContent: 'Ta clé de secours' }),
         el('div', {

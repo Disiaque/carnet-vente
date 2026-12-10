@@ -129,6 +129,12 @@ label {
 .modal.open {
   display: flex;
 }
+/* Écrans de compte (connexion, chargement, clés) : l'interface derrière est floutée */
+.modal.lock {
+  background: rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
 .sheet {
   background: var(--card);
   width: 100%;
@@ -163,7 +169,7 @@ label {
     600 18px/1.4 ui-monospace,
     monospace;
   user-select: all;
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 
 /* Étiquette (statut, rôle) */
