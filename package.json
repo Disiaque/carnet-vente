@@ -12,6 +12,7 @@
     "start": "node --env-file-if-exists=.env server.js",
     "db:migrate": "node --env-file-if-exists=.env scripts/migrate.js",
     "admin": "node --env-file-if-exists=.env scripts/admin.js",
+    "demo": "node scripts/demo.js",
     "test": "node --test",
     "lint": "eslint .",
     "format": "prettier --write .",
