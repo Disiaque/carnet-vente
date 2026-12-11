@@ -39,8 +39,9 @@ h1{margin:0;font-size:26px;letter-spacing:.2px}
 .bar{display:flex;align-items:center;gap:10px;margin:8px 0}
 .bar i{display:block;height:10px;border-radius:5px;background:var(--ac);min-width:3px}
 .bar span{min-width:84px}
-.paper{min-height:230px;font-family:Barlow,sans-serif;line-height:1.7;background-image:repeating-linear-gradient(transparent,transparent 26px,var(--line) 27px)}
 .nl{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}.nl>:last-child{text-align:right}
+.seg{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.seg button{flex:1 1 auto;background:var(--in);border:1px solid var(--line);color:var(--mu);border-radius:8px;padding:8px 10px;font:inherit;font-size:15px}.seg button.on{color:var(--ac);border-color:var(--ac);font-weight:600}
+.chart{display:flex;margin-top:4px}.chart svg{display:block;flex:none}.chart .chp{overflow-x:auto;flex:1;min-width:0}.chart text{fill:var(--mu);font-size:11px;font-variant-numeric:tabular-nums}.chart .gl{stroke:var(--line);stroke-width:1}.chart .zl{stroke:var(--mu);stroke-width:1}.chart .hit{fill:transparent;cursor:pointer}.chart .hit:hover,.chart .hit.on{fill:var(--in)}.chart path,.chart .ln,.chart .dot{pointer-events:none}.chart .bp{fill:var(--ok)}.chart .bn{fill:var(--ko)}.chart .ba{fill:var(--ac)}.chart .ln{fill:none;stroke:var(--ac);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.chart .dot{fill:var(--ac);stroke:var(--card);stroke-width:2}
 .empty{text-align:center;color:var(--mu);padding:34px 10px}
 .toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:20px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
 .toast.on{opacity:1}
@@ -55,15 +56,6 @@ h1{margin:0;font-size:26px;letter-spacing:.2px}
     <div class="hero" id="hero"></div>
     <div class="row"><input id="q" type="search" placeholder="Rechercher une pièce, un nom, un suivi…"><select id="fs" style="max-width:min(170px,40%)"><option value="">Tout</option><option>eBay</option><option>LBC</option><option>Facebook</option><option>À expédier</option><option>Expédié</option><option>Livré</option><option>Virement attendu</option><option>Achat manquant</option></select></div>
     <div class="list" id="list"></div>
-  </section>
-
-  <section id="v-notes" class="hide">
-    <div class="card">
-      <h2>Feuille libre</h2>
-      <div class="sub" style="margin-bottom:8px">Brouillon rapide : une vente par ligne, par exemple <i>2 € BE Monaco 2025 15 40</i>. Les deux derniers nombres sont lus comme prix d’achat puis prix de vente. Le bouton en bas crée les vraies ventes, sans tout ressaisir.</div>
-      <textarea id="notes" class="paper" spellcheck="false" placeholder="2 € BE Monaco 2025 15 40&#10;Lot 10 pièces 1,5 € 12 30"></textarea><button class="btn" id="imp" style="margin-top:10px">Transformer en ventes</button>
-    </div>
-    <div class="card" id="nres"></div>
   </section>
 
   <section id="v-stock" class="hide"><div class="hero" id="shero"></div><div class="row"><button class="btn" id="sadd" style="flex:1">Ajouter un achat</button></div><div class="list" id="slist"></div></section>
@@ -91,11 +83,12 @@ h1{margin:0;font-size:26px;letter-spacing:.2px}
 </div>
 
 <button class="fab" id="add" aria-label="Ajouter une vente">+</button>
-<nav class="tabs"><button data-t="ventes" class="on">Ventes</button><button data-t="notes">Feuille</button><button data-t="stock">Stock</button><button data-t="bilan">Bilan</button></nav>
+<nav class="tabs"><button data-t="ventes" class="on">Ventes</button><button data-t="stock">Stock</button><button data-t="bilan">Bilan</button></nav>
 
 <div class="modal" id="modal"><div class="sheet">
   <h2 id="mt">Nouvelle vente</h2>
   <div class="grid">
+    <div class="full"><label for="stk">Pièce du stock (remplit la vente)</label><select id="stk"></select></div>
     <div><label>Date</label><input id="date" type="date"></div>
     <div><label>Site</label><select id="site"><option>eBay</option><option>LBC</option><option>Facebook</option></select></div>
     <div class="full"><label>Dénomination</label><input id="piece" list="dl-p" autocomplete="off" placeholder="Ex. 2 € Monaco 2025"></div><div class="full"><label for="quality">Qualité de la pièce</label><select id="quality"></select></div><select id="lot" class="hide"><option value="0">0</option><option value="1">1</option></select><div class="full"><label>Nombre de pièces (1 = à l’unité, plus = lot)</label><input id="qte" type="number" min="1" inputmode="numeric"></div>
@@ -104,13 +97,13 @@ h1{margin:0;font-size:26px;letter-spacing:.2px}
     <div><label>N° de suivi (facultatif)</label><input id="suivi" autocapitalize="characters" autocomplete="off"></div>
     <div><label>Prix d’achat (€), peut venir plus tard</label><input id="achat" type="number" step="0.01" inputmode="decimal"></div>
     <div><label>Port réel payé à La Poste (€)</label><input id="port" type="number" step="0.01" inputmode="decimal"></div>
-    <div><label>FDP facturés à l’acheteur (€)</label><input id="fdp" type="number" step="0.01" inputmode="decimal"></div><div class="full" id="chips" style="display:flex;gap:6px;flex-wrap:wrap"></div><div class="full"><label>Lot du stock (facultatif)</label><select id="stk"></select></div><div><label>Lot acheté : prix (€)</label><input id="lotp" type="number" step="0.01" inputmode="decimal"></div><div><label>Lot acheté : nb de pièces</label><input id="lotn" type="number" min="1" inputmode="numeric"></div><div class="full sub" id="lotc"></div><div class="full"><label>Prix total port inclus (€)</label><input id="vente" type="number" step="0.01" inputmode="decimal"></div><div><label>Statut du colis</label><select id="statut"><option>À expédier</option><option>Expédié</option><option>Livré</option></select></div><div><label>Virement eBay reçu (€)</label><input id="virmt" type="number" step="0.01" inputmode="decimal" placeholder="Vide = en attente"></div>
+    <div><label>FDP facturés à l’acheteur (€)</label><input id="fdp" type="number" step="0.01" inputmode="decimal"></div><div class="full" id="chips" style="display:flex;gap:6px;flex-wrap:wrap"></div><div><label>Lot acheté : prix (€)</label><input id="lotp" type="number" step="0.01" inputmode="decimal"></div><div><label>Lot acheté : nb de pièces</label><input id="lotn" type="number" min="1" inputmode="numeric"></div><div class="full sub" id="lotc"></div><div class="full"><label>Prix total port inclus (€)</label><input id="vente" type="number" step="0.01" inputmode="decimal"></div><div><label>Statut du colis</label><select id="statut"><option>À expédier</option><option>Expédié</option><option>Livré</option></select></div><div><label>Virement eBay reçu (€)</label><input id="virmt" type="number" step="0.01" inputmode="decimal" placeholder="Vide = en attente"></div>
   </div>
   <div class="prev"><div><div class="sub">Bénéfice</div><div class="sub" id="pdet"></div></div><b id="pval">0,00 €</b></div>
   <div class="row"><button class="btn" id="save" style="flex:1">Enregistrer</button><button class="btn g" id="cancel">Fermer</button></div>
   <div class="row"><button class="btn g hide" id="track" style="flex:1">Suivre le colis</button><button class="btn d hide" id="del">Supprimer</button></div>
 </div></div>
-<div class="modal" id="smodal"><div class="sheet"><h2 id="smt">Nouvel achat</h2><div class="grid"><div><label>Date</label><input id="sdate" type="date"></div><div><label>Nombre de pièces</label><input id="sqte" type="number" min="1" inputmode="numeric"></div><div class="full"><label>Désignation</label><input id="spiece" list="dl-p" autocomplete="off" placeholder="Ex. lot 2 € BU 2024"></div><div class="full"><label>Prix total payé (€)</label><input id="sprix" type="number" step="0.01" inputmode="decimal"></div><div class="full"><label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="smix" style="width:auto"> Lot mélangé (pièces différentes, revendues une par une)</label></div></div><div class="sub" id="sinfo" style="margin:10px 0"></div><div class="row"><button class="btn" id="ssave" style="flex:1">Enregistrer</button><button class="btn g" id="scancel">Fermer</button></div><div class="row"><button class="btn d hide" id="sdel">Supprimer</button></div></div></div>
+<div class="modal" id="smodal"><div class="sheet"><h2 id="smt">Nouvel achat</h2><div class="grid"><div><label>Date</label><input id="sdate" type="date"></div><div><label>Nombre de pièces</label><input id="sqte" type="number" min="1" inputmode="numeric"></div><div class="full"><label>Désignation</label><input id="spiece" list="dl-p" autocomplete="off" placeholder="Ex. lot 2 € BU 2024"></div><div><label for="squality">Qualité</label><select id="squality"></select></div><div><label for="ssite">Site prévu</label><select id="ssite"><option value="">Non précisé</option><option>eBay</option><option>LBC</option><option>Facebook</option></select></div><div class="full"><label>Prix total payé (€)</label><input id="sprix" type="number" step="0.01" inputmode="decimal"></div><div class="full"><label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="smix" style="width:auto"> Lot mélangé (pièces différentes, revendues une par une)</label></div></div><div class="sub" id="sinfo" style="margin:10px 0"></div><div class="row"><button class="btn" id="ssave" style="flex:1">Enregistrer</button><button class="btn g" id="scancel">Fermer</button></div><div class="row"><button class="btn g hide" id="ssell" style="flex:1">Vendre cette pièce</button><button class="btn d hide" id="sdel">Supprimer</button></div></div></div>
 <div class="modal lock" id="lmodal"><form class="sheet" id="lform"><h2>Connexion</h2><div class="sub" style="margin-bottom:10px">Connecte-toi pour accéder à ton carnet.</div><label for="lmail">E-mail</label><input id="lmail" type="email" autocomplete="username" required style="margin-bottom:10px"><label for="lpass">Mot de passe</label><input id="lpass" type="password" autocomplete="current-password" required><div class="sub err" id="lerr"></div><div class="row"><button class="btn" type="submit" style="flex:1">Se connecter</button></div><button class="btn g" type="button" id="lforgot" style="margin-top:10px;width:100%">Mot de passe oublié ?</button></form></div>
 <div class="modal lock" id="omodal"><div class="sheet"><h2 id="otitle"></h2><div class="sub" id="omsg" style="margin-bottom:12px"></div><div class="row"><button class="btn" id="oretry" style="flex:1">Réessayer</button><button class="btn g" id="ologout">Se déconnecter</button></div></div></div>
 <datalist id="dl-p"></datalist>
@@ -136,8 +129,9 @@ const qualityOf = sale => Object.hasOwn(qualityLabels,sale.quality)
   ? sale.quality
   : (sale.piece?.match(/\b(BE|BU|UNC|FDC|BS|Proof)\b/i)?.[0] || "").toUpperCase();
 const qualitySelect = $("#quality");
-qualitySelect.innerHTML = '<option value="">Non renseignée (détection via le titre)</option>' +
-  Object.entries(qualityLabels).map(([code,label])=>'<option value="'+code+'">'+label+'</option>').join("");
+const qualityOptions = Object.entries(qualityLabels).map(([code,label])=>'<option value="'+code+'">'+label+'</option>').join("");
+qualitySelect.innerHTML = '<option value="">Non renseignée (détection via le titre)</option>' + qualityOptions;
+$("#squality").innerHTML = '<option value="">Non précisée</option>' + qualityOptions;
 
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const fd=d=>d?esc(String(d).split("-").reverse().join("/")):"";
@@ -153,13 +147,6 @@ function renderList(){
   $("#sub").textContent=S.sales.length+" vente"+(S.sales.length>1?"s":"")+" enregistrée"+(S.sales.length>1?"s":"");
   $("#dl-p").innerHTML=[...new Set(S.sales.map(s=>s.piece).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join("");
 }
-// Feuille libre : ligne « désignation … achat vente » → {piece, achat, vente}, sinon null
-const parseNote=l=>{const m=l.match(/\d+(?:[.,]\d+)?/g);if(!m||m.length<2)return null;const num=/\s*\d+(?:[.,]\d+)?\s*$/;return{piece:l.replace(num,"").replace(num,"").trim(),achat:n(m[m.length-2]),vente:n(m[m.length-1])}};
-function renderNotes(){
-  let tot=0,html="";
-  S.notes.split("\n").forEach(l=>{const r=parseNote(l);if(r){const p=r.vente-r.achat;tot+=p;html+=`<div class="nl"><span>${esc(r.piece)||"Ligne"}</span><b>${sg(p)}</b></div>`}});
-  $("#nres").innerHTML=html?`<h2>Bénéfices calculés</h2>${html}<div class="nl"><b>Total</b><b class="num" style="font-size:22px">${sg(tot)}</b></div>`:`<div class="empty">Les bénéfices s’affichent ici dès que tu écris une ligne avec deux prix.</div>`;
-}
 function calc(){
   const s=cur();const p=profit(s);$("#pval").innerHTML=sg(p)+(s.qte>1?`<small style="display:block;font-size:14px;font-weight:500;text-align:right">${eur(p/s.qte)} par pièce</small>`:"");
   $("#pdet").textContent=(s.virmt>0?"reçu "+eur(s.virmt)+" (frais eBay "+eur(s.vente-s.virmt)+")":"vente "+eur(s.vente)+(fee(s.site,s.vente)?" − "+eur(fee(s.site,s.vente))+" comm.":""))+" − achat "+eur(s.achat)+" − port "+eur(s.port);
@@ -170,7 +157,7 @@ function openForm(id){
   $("#mt").textContent=id?"Modifier la vente":"Nouvelle vente";
   ["date","site","piece","nom","pays","suivi","achat","port","vente","statut","virmt","lot","qte","fdp"].forEach(k=>$("#"+k).value=s[k]||(k==="statut"?"À expédier":k==="qte"?1:k==="lot"?"0":""));
   qualitySelect.value=qualityOf(s);
-  fillStk(s.stk);fillChips();$("#lotp").value="";$("#lotn").value="";$("#lotc").textContent="";$("#del").classList.toggle("hide",!id);$("#track").classList.toggle("hide",!s.suivi);
+  delete $("#site").dataset.touched;fillStk(s.stk);fillChips();$("#lotp").value="";$("#lotn").value="";$("#lotc").textContent="";$("#del").classList.toggle("hide",!id);$("#track").classList.toggle("hide",!s.suivi);
   $("#modal").classList.add("open");calc();
 }
 const close=()=>$("#modal").classList.remove("open");
@@ -180,15 +167,16 @@ $("#list").onclick=e=>{const b=e.target.closest(".sale");if(b)openForm(+b.datase
 document.querySelectorAll("#modal input,#modal select").forEach(i=>i.addEventListener("input",()=>{calc();$("#track").classList.toggle("hide",!$("#suivi").value)}));
 // Automatisation : le type de pièce déjà connu pré-remplit le prix d'achat et le port de la dernière vente identique
 $("#piece").addEventListener("change",()=>{if(editId)return;const p=$("#piece").value.trim().toLowerCase();const l=[...S.sales].reverse().find(s=>s.piece.toLowerCase()===p);if(l){if(!$("#achat").value)$("#achat").value=l.achat;if(!$("#port").value)$("#port").value=l.port;calc()}});
+// Un site choisi à la main n’est plus remplacé par celui de la pièce du stock
+$("#site").addEventListener("change",()=>$("#site").dataset.touched="1");
 // Automatisation : le suivi ouvre le site de suivi
 $("#track").onclick=()=>window.open("https://t.17track.net/fr#nums="+encodeURIComponent($("#suivi").value),"_blank","noopener,noreferrer");
 $("#save").onclick=()=>{const s=cur();if(!s.piece&&!s.vente){toast("Ajoute au moins une pièce et un prix");return}
   if(!window.carnetValidate.isValidSale(s)){toast("Saisie invalide : vérifie les montants, la date et la longueur des textes");return}const i=S.sales.findIndex(x=>x.id===s.id);i>=0?S.sales[i]=s:S.sales.push(s);S.lastCountry=s.pays||S.lastCountry;sync("pushSale",s);sync("pushMeta");close();renderAll();toast("Enregistré")};
 $("#del").onclick=()=>{if(confirm("Supprimer cette vente ?")){sync("dropSale",editId);S.sales=S.sales.filter(x=>x.id!==editId);close();renderAll();toast("Supprimé")}};
 $("#q").oninput=renderList;$("#fs").onchange=renderList;
-$("#notes").oninput=e=>{S.notes=e.target.value;sync("pushMeta");renderNotes()};
 [["fe","eBay"],["fl","LBC"],["ff","Facebook"]].forEach(([id,k])=>{$("#"+id).oninput=e=>{S.fees[k]=n(e.target.value);sync("pushMeta");renderAll()}});
-document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));["ventes","notes","stock","bilan"].forEach(t=>$("#v-"+t).classList.toggle("hide",t!==b.dataset.t));$("#add").classList.toggle("hide",b.dataset.t!=="ventes");window.scrollTo(0,0)});
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));["ventes","stock","bilan"].forEach(t=>$("#v-"+t).classList.toggle("hide",t!==b.dataset.t));$("#add").classList.toggle("hide",b.dataset.t!=="ventes");window.scrollTo(0,0)});
 $("#xcsv").onclick=async()=>{
   const button=$("#xcsv");
   button.disabled=true;
@@ -203,7 +191,7 @@ $("#xcsv").onclick=async()=>{
       ["Bénéfice calculé (€)",sales.reduce((t,s)=>t+profit(s),0)],["Virements reçus (€)",sales.reduce((t,s)=>t+(s.virmt>0?s.virmt:0),0)],
       ["Ventes en attente de virement",sales.filter(s=>!(s.virmt>0)).length],["Pièces restantes",S.stock.reduce((t,k)=>t+Math.max(0,rem(k)),0)],
       ...Object.entries(S.fees).map(([site,rate])=>["Commission "+site+" (%)",rate]),["Arrondi des frais de port (€)",S.round||0]];
-    const file=await carnetExports.workbook([["Ventes",ventes],["Notes",notes],["Stock",stock],["Bilan",bilan]]);
+    const file=await carnetExports.workbook([["Ventes",ventes],...(S.notes?.trim()?[["Notes",notes]]:[]),["Stock",stock],["Bilan",bilan]]);
     carnetExports.download(file,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","carnet-de-ventes-"+today()+".xlsx");
   } catch (error) { alert("Impossible de créer le classeur Excel."); }
   finally { button.disabled=false; }
@@ -237,8 +225,8 @@ $("#paste-backup").onclick=()=>{
   if (text) restoreBackup(text);
 };
 $("#theme").onclick=()=>{const d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;d.dataset.theme=dark?"light":"dark";$("#theme").textContent=dark?"☾":"☀"};
-function renderAll(){renderList();renderNotes();renderBilan();renderStock()}
-function init(){$("#notes").value=S.notes||"";$("#fe").value=S.fees.eBay;$("#fl").value=S.fees.LBC;$("#ff").value=S.fees.Facebook;$("#rnd").value=String(S.round||0);renderAll()}
+function renderAll(){renderList();renderBilan();renderStock()}
+function init(){$("#fe").value=S.fees.eBay;$("#fl").value=S.fees.LBC;$("#ff").value=S.fees.Facebook;$("#rnd").value=String(S.round||0);renderAll()}
 // Automatisation : un numéro de suivi saisi passe le colis en « Expédié »
 $("#suivi").addEventListener("input",()=>{if($("#statut").value==="À expédier"&&$("#suivi").value.trim())$("#statut").value="Expédié"});
 // Bilan détaillé avec filtre de période
@@ -254,7 +242,7 @@ $("#rnd").onchange=e=>{S.round=n(e.target.value);sync("pushMeta")};
 $("#fdp").addEventListener("input",()=>{const p=$("#port");if(!p.value||p.value===lastF)p.value=$("#fdp").value;lastF=$("#fdp").value;calc()});
 // Stock : achats de pièces (à l’unité ou en lot), reliés aux ventes
 const rem=k=>k.qte-S.sales.filter(s=>s.stk===k.id).reduce((a,s)=>a+(s.qte||1),0);
-function fillStk(c){$("#stk").innerHTML=`<option value="">Aucun</option>`+S.stock.filter(k=>rem(k)>0||k.id===c).map(k=>`<option value="${esc(k.id)}">${esc(k.piece)} · ${Math.max(0,rem(k))} restante${rem(k)>1?"s":""}</option>`).join("");$("#stk").value=c||""}
+function fillStk(c){$("#stk").innerHTML=`<option value="">Aucun</option>`+S.stock.filter(k=>rem(k)>0||k.id===c).map(k=>`<option value="${esc(k.id)}">${esc(k.piece)}${k.quality?" · "+esc(k.quality):""} · ${Math.max(0,rem(k))} restante${rem(k)>1?"s":""}</option>`).join("");$("#stk").value=c||""}
 function renderStock(){
   const L=S.stock.map(k=>({k,r:rem(k)}));
   const val=L.reduce((a,o)=>a+Math.max(0,o.r)*o.k.prix/o.k.qte,0),np=L.reduce((a,o)=>a+Math.max(0,o.r),0);
@@ -263,19 +251,67 @@ function renderStock(){
 }
 let sid=null;
 const sinfo=()=>{const q=parseInt($("#sqte").value)||0,p=n($("#sprix").value);$("#sinfo").textContent=q>0&&p>0?"Coût par pièce : "+eur(p/q):""};
-function openStock(id){sid=id||null;const k=S.stock.find(x=>x.id===id)||{date:today(),piece:"",qte:1,prix:""};$("#smt").textContent=id?"Modifier l’achat":"Nouvel achat";$("#sdate").value=k.date;$("#spiece").value=k.piece;$("#sqte").value=k.qte;$("#sprix").value=k.prix||"";$("#smix").checked=!!k.mixed;$("#sdel").classList.toggle("hide",!id);$("#smodal").classList.add("open");sinfo()}
+function openStock(id){sid=id||null;const k=S.stock.find(x=>x.id===id)||{date:today(),piece:"",qte:1,prix:""};$("#smt").textContent=id?"Modifier l’achat":"Nouvel achat";$("#sdate").value=k.date;$("#spiece").value=k.piece;$("#sqte").value=k.qte;$("#sprix").value=k.prix||"";$("#smix").checked=!!k.mixed;$("#squality").value=k.quality||"";$("#ssite").value=k.site||"";$("#sdel").classList.toggle("hide",!id);$("#ssell").classList.toggle("hide",!id||rem(k)<=0);$("#smodal").classList.add("open");sinfo()}
 $("#sadd").onclick=()=>openStock();
 $("#scancel").onclick=()=>$("#smodal").classList.remove("open");
 $("#smodal").onclick=e=>{if(e.target.id==="smodal")e.target.classList.remove("open")};
 $("#slist").onclick=e=>{const b=e.target.closest(".sale");if(b)openStock(+b.dataset.k)};
 ["sqte","sprix"].forEach(i=>$("#"+i).addEventListener("input",sinfo));
-$("#ssave").onclick=()=>{const k={id:sid||Date.now(),date:$("#sdate").value||today(),piece:$("#spiece").value.trim(),qte:Math.max(1,parseInt($("#sqte").value)||1),prix:n($("#sprix").value),mixed:$("#smix").checked};if(!k.piece){toast("Ajoute une désignation");return}if(!window.carnetValidate.isValidStock(k)){toast("Saisie invalide : vérifie le prix, la date et la longueur de la désignation");return}const i=S.stock.findIndex(x=>x.id===k.id);i>=0?S.stock[i]=k:S.stock.push(k);sync("pushStock",k);$("#smodal").classList.remove("open");renderAll();toast("Enregistré")};
+$("#ssave").onclick=()=>{const k={id:sid||Date.now(),date:$("#sdate").value||today(),piece:$("#spiece").value.trim(),qte:Math.max(1,parseInt($("#sqte").value)||1),prix:n($("#sprix").value),mixed:$("#smix").checked,quality:$("#squality").value,site:$("#ssite").value};if(!k.piece){toast("Ajoute une désignation");return}if(!window.carnetValidate.isValidStock(k)){toast("Saisie invalide : vérifie le prix, la date et la longueur de la désignation");return}const i=S.stock.findIndex(x=>x.id===k.id);i>=0?S.stock[i]=k:S.stock.push(k);sync("pushStock",k);$("#smodal").classList.remove("open");renderAll();toast("Enregistré")};
+// Vendre une pièce du stock : ouvre une vente pré-remplie depuis cet achat
+$("#ssell").onclick=()=>{const id=sid;$("#smodal").classList.remove("open");openForm();$("#stk").value=id;lotCalc()};
 $("#sdel").onclick=()=>{if(confirm("Supprimer cet achat ?")){sync("dropStock",sid);S.stock=S.stock.filter(x=>x.id!==sid);$("#smodal").classList.remove("open");renderAll()}};
 // Achat en lot : le prix d’achat de la vente se calcule seul (prix du lot ÷ nb de pièces × pièces vendues)
-const lotCalc=()=>{const kk=S.stock.find(x=>x.id===+$("#stk").value);if(kk){const u=kk.prix/kk.qte,q0=Math.max(1,parseInt($("#qte").value)||1);$("#achat").value=(u*q0).toFixed(2);$("#lotc").textContent="Coût par pièce : "+eur(u)+" · achat de cette vente : "+eur(u*q0);if(!$("#piece").value&&!kk.mixed)$("#piece").value=kk.piece;if(kk.mixed)$("#lotc").textContent+=" (coût moyen du lot : ajuste le prix d’achat si besoin)";calc();return}const p=n($("#lotp").value),k=parseInt($("#lotn").value)||0,q=Math.max(1,parseInt($("#qte").value)||1);if(p>0&&k>0){const u=p/k;$("#achat").value=(u*q).toFixed(2);$("#lotc").textContent="Coût par pièce : "+eur(u)+" · achat de cette vente : "+eur(u*q);calc()}else $("#lotc").textContent=""};
+const lotCalc=()=>{const kk=S.stock.find(x=>x.id===+$("#stk").value);if(kk){const u=kk.prix/kk.qte,q0=Math.max(1,parseInt($("#qte").value)||1);$("#achat").value=(u*q0).toFixed(2);$("#lotc").textContent="Coût par pièce : "+eur(u)+" · achat de cette vente : "+eur(u*q0);if(!$("#piece").value&&!kk.mixed)$("#piece").value=kk.piece;if(!editId&&!qualitySelect.value&&kk.quality)qualitySelect.value=kk.quality;if(!editId&&kk.site&&!$("#site").dataset.touched)$("#site").value=kk.site;if(kk.mixed)$("#lotc").textContent+=" (coût moyen du lot : ajuste le prix d’achat si besoin)";calc();return}const p=n($("#lotp").value),k=parseInt($("#lotn").value)||0,q=Math.max(1,parseInt($("#qte").value)||1);if(p>0&&k>0){const u=p/k;$("#achat").value=(u*q).toFixed(2);$("#lotc").textContent="Coût par pièce : "+eur(u)+" · achat de cette vente : "+eur(u*q);calc()}else $("#lotc").textContent=""};
 ["lotp","lotn","qte","stk"].forEach(i=>$("#"+i).addEventListener("input",lotCalc));
-$("#imp").onclick=()=>{const keep=[];let c=0;S.notes.split("\n").forEach(l=>{const r=parseNote(l);if(r){const s={id:Date.now()+c++,date:today(),site:"eBay",piece:r.piece,nom:"",pays:"",suivi:"",achat:r.achat,port:0,vente:r.vente,statut:"À expédier",virmt:"",lot:/\blot\b/i.test(l)?"1":"0",qte:1};S.sales.push(s);sync("pushSale",s);}else keep.push(l)});if(!c){toast("Aucune ligne à importer");return}S.notes=keep.join("\n");$("#notes").value=S.notes;sync("pushMeta");renderAll();toast(c+" vente"+(c>1?"s":"")+" créée"+(c>1?"s":""))};
+// Bilan : graphique d’évolution (semaine, mois, année), en SVG sans bibliothèque
+let gran="month",met="pf",evo=[],evoSel=-1;
+const MOIS=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+const isoWeek=ds=>{const d=new Date(ds+"T12:00:00Z");d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7+3);const y=d.getUTCFullYear(),j4=new Date(Date.UTC(y,0,4,12));return[y,1+Math.round(((d-j4)/864e5-3+(j4.getUTCDay()+6)%7)/7)]};
+const perKey=(ds,g)=>{if(g==="year")return ds.slice(0,4);if(g==="month")return ds.slice(0,7);const[y,w]=isoWeek(ds);return y+"-S"+String(w).padStart(2,"0")};
+const perLabel=(k,g,long)=>{if(g==="year")return k;if(g==="month"){const[y,m]=k.split("-");return MOIS[m-1]+" "+(long?y:y.slice(2))}const[y,w]=k.split("-S");return long?"semaine "+(+w)+" · "+y:"S"+(+w)};
+function buckets(A,g){
+  const ds=A.map(s=>s.date).sort(),keys=[],o={};
+  for(let d=new Date(ds[0]+"T12:00:00Z"),end=new Date(ds[ds.length-1]+"T12:00:00Z");d<=end;d.setUTCDate(d.getUTCDate()+1)){const k=perKey(d.toISOString().slice(0,10),g);if(!o[k]){o[k]={key:k,pf:0,ca:0,qte:0};keys.push(k)}}
+  A.forEach(s=>{const b=o[perKey(s.date,g)];b.pf+=profit(s);b.ca+=s.vente;b.qte+=s.qte||1});
+  let c=0;return keys.map(k=>(c+=o[k].pf,{...o[k],cum:c}));
+}
+const METS={pf:"Bénéfice",ca:"Chiffre d’affaires",qte:"Pièces vendues",cum:"Bénéfice cumulé"};
+const fmtV=(v,m)=>m==="qte"?String(v):eur(v);
+const tick=v=>met==="qte"?String(v):Math.abs(v)>=1e4?(v/1e3).toLocaleString("fr-FR")+" k€":v.toLocaleString("fr-FR")+" €";
+function chartSvg(R){
+  // Dessiné à la taille réelle (texte lisible) ; l’axe des montants reste fixe quand le tracé défile
+  const n=R.length,v=R.map(r=>r[met]),H=200,pl=52,pt=10,pb=24,ph=H-pt-pb;
+  const avail=Math.max(220,$(".wrap").clientWidth-58)-pl,minSlot=gran==="week"?22:24,pw=Math.max(avail,n*minSlot),slot=pw/n;
+  let lo=Math.min(0,...v),hi=Math.max(0,...v);if(hi===lo)hi=lo+1;
+  const raw=(hi-lo)/3,p=10**Math.floor(Math.log10(raw)),st=[1,2,5,10].map(x=>x*p).find(x=>x>=raw);
+  const step=met==="qte"?Math.max(1,Math.ceil(st)):st;lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;
+  const y=x=>pt+(hi-x)/(hi-lo)*ph,x0=i=>i*slot,y0=y(0);
+  let ax="",g="";
+  for(let t=lo;t<=hi+step/2;t+=step){ax+=`<text x="${pl-6}" y="${y(t)+4}" text-anchor="end">${tick(+t.toFixed(2))}</text>`;g+=`<line class="gl" x1="0" x2="${pw}" y1="${y(t)}" y2="${y(t)}"/>`}
+  const every=Math.ceil(n/Math.max(1,Math.floor(pw/(gran==="month"?52:36))));
+  R.forEach((r,i)=>{g+=`<rect class="hit${i===evoSel?" on":""}" data-i="${i}" x="${x0(i)}" y="${pt}" width="${slot}" height="${ph}"><title>${esc(perLabel(r.key,gran,1))} : ${esc(fmtV(r[met],met))}</title></rect>`;if(i%every===0)g+=`<text x="${x0(i)+slot/2}" y="${H-6}" text-anchor="middle">${esc(perLabel(r.key,gran))}</text>`});
+  if(met==="cum"){
+    const pts=R.map((r,i)=>[x0(i)+slot/2,y(r.cum)]);
+    g+=`<polyline class="ln" points="${pts.map(q=>q.map(c=>c.toFixed(1)).join(",")).join(" ")}"/>`;
+    pts.forEach((q,i)=>{if(i===n-1||i===evoSel||n<=24)g+=`<circle class="dot" cx="${q[0]}" cy="${q[1]}" r="${i===evoSel?5:4}"/>`});
+  } else {
+    const bw=Math.min(24,Math.max(2,slot-6));
+    R.forEach((r,i)=>{const val=r[met];if(!val)return;const x=x0(i)+(slot-bw)/2,yt=y(val),h=Math.abs(yt-y0),rr=Math.min(4,h,bw/2),neg=val<0,e=neg?-rr:rr;
+      g+=`<path class="${met==="pf"?(neg?"bn":"bp"):"ba"}" d="M${x},${y0}V${yt+e}Q${x},${yt} ${x+rr},${yt}H${x+bw-rr}Q${x+bw},${yt} ${x+bw},${yt+e}V${y0}Z"/>`});
+  }
+  g+=`<line class="zl" x1="0" x2="${pw}" y1="${y0}" y2="${y0}"/>`;
+  return `<svg class="cha" width="${pl}" height="${H}" aria-hidden="true">${ax}</svg><div class="chp"><svg width="${pw}" height="${H}" role="img" aria-label="${esc(METS[met])} par ${gran==="week"?"semaine":gran==="month"?"mois":"année"}">${g}</svg></div>`;
+}
+const evoRead=()=>{const r=evo[evoSel];return r?`<b>${esc(perLabel(r.key,gran,1))}</b> · bénéfice ${sg(r.pf)} · CA ${eur(r.ca)} · ${r.qte} pièce${r.qte>1?"s":""} · cumulé ${sg(r.cum)}`:""};
+function evoCard(A){
+  evo=buckets(A,gran);if(evoSel<0||evoSel>=evo.length)evoSel=evo.length-1;
+  const seg=(attr,opts,cur)=>`<div class="seg">${opts.map(([k,l])=>`<button type="button" data-${attr}="${k}"${k===cur?' class="on" aria-pressed="true"':' aria-pressed="false"'}>${l}</button>`).join("")}</div>`;
+  return `<div class="card"><h2>Évolution</h2>${seg("gran",[["week","Semaine"],["month","Mois"],["year","Année"]],gran)}${seg("met",Object.entries(METS),met)}<div class="chart" id="chart">${chartSvg(evo)}</div><div class="sub" id="chr" style="margin-top:6px">${evoRead()}</div><details style="margin-top:8px"><summary class="sub">Voir le tableau</summary>${[...evo].reverse().map(r=>`<div class="nl"><span>${esc(perLabel(r.key,gran,1))}</span><span>${sg(r.pf)} · ${eur(r.ca)} · ${r.qte} p.</span></div>`).join("")}</details></div>`;
+}
+$("#bilan").addEventListener("click",e=>{const b=e.target.closest("[data-gran],[data-met]");if(b){if(b.dataset.gran){gran=b.dataset.gran;evoSel=-1}else met=b.dataset.met;renderBilan();return}const h=e.target.closest("[data-i]");if(h){evoSel=+h.dataset.i;const sc=$("#chart .chp").scrollLeft;$("#chart").innerHTML=chartSvg(evo);$("#chart .chp").scrollLeft=sc;$("#chr").innerHTML=evoRead()}});
 $("#bilan").addEventListener("change",e=>{if(e.target.id==="per"){per=e.target.value;renderBilan()}});
+let rsz;addEventListener("resize",()=>{clearTimeout(rsz);rsz=setTimeout(()=>{if(!$("#v-bilan").classList.contains("hide"))renderBilan()},150)});
 function renderBilan(){
   const t=today(),d30=new Date(Date.now()-30*864e5).toISOString().slice(0,10);
   const A=S.sales.filter(s=>per==="all"||(per==="30"&&s.date>=d30)||(per==="month"&&s.date.startsWith(t.slice(0,7)))||(per==="year"&&s.date.startsWith(t.slice(0,4))));
@@ -286,21 +322,20 @@ function renderBilan(){
   const grp=f=>{const g={};A.forEach(s=>{const k=f(s)||"Non précisé";const o=g[k]||(g[k]={n:0,ca:0,pf:0});o.n++;o.ca+=s.vente;o.pf+=profit(s)});return Object.entries(g).sort((a,b)=>b[1].pf-a[1].pf)};
   const bars=(rows,lab,val,sub)=>{const mx=Math.max(...rows.map(r=>Math.abs(val(r))),1);return rows.map(r=>`<div class="bar"><span style="min-width:96px">${esc(lab(r))}</span><i style="width:${Math.abs(val(r))/mx*40}%"></i><b>${sg(val(r))}</b></div>${sub?`<div class="m sub" style="margin:-4px 0 6px">${sub(r)}</div>`:""}`).join("")};
   const sites=grp(s=>s.site),pays=grp(s=>s.pays).slice(0,5),pieces=grp(s=>s.piece.trim().toLowerCase()).slice(0,5);
-  const mm={};A.forEach(s=>{const k=s.date.slice(0,7);mm[k]=(mm[k]||0)+profit(s)});
-  const mois=Object.keys(mm).sort().slice(-6).map(k=>[k.split("-").reverse().join("/"),mm[k]]);
   const so=[...A].sort((a,b)=>profit(b)-profit(a)),best=so[0],worst=so[so.length-1];
   const st={};A.forEach(s=>{const k=s.statut||"À expédier";st[k]=(st[k]||0)+1});
   const att=A.filter(s=>!(s.virmt>0));
   const line=(a,b)=>`<div class="nl"><span>${a}</span><b>${b}</b></div>`;
   const rec=s=>`${esc(s.piece)||"Sans nom"} (${esc(s.site)}) ${sg(profit(s))}`;
   $("#bilan").innerHTML=sel+
-  `<div class="card"><h2>Résumé</h2>${line("Bénéfice total",sg(tot))}${line("Chiffre d’affaires",eur(ca))}${line("Marge sur ventes",ca?pc(tot/ca*100):"—")}${line("Bénéfice moyen par pièce",sg(tot/A.reduce((a,s)=>a+(s.qte||1),0)))}${line("Pièces vendues",A.reduce((a,s)=>a+(s.qte||1),0))}${line("Bénéfice moyen par vente",sg(tot/A.length))}${line("Vente moyenne",eur(ca/A.length))}${line("Retour sur achat",ach?pc(tot/ach*100):"—")}${line("Frais eBay (total − virement)",eur(A.filter(s=>s.virmt>0).reduce((a,s)=>a+s.vente-s.virmt,0)))}${line("Ventes sans prix d’achat",A.filter(s=>!(s.achat>0)).length)}${(()=>{const Z=A.filter(s=>s.fdp>0);if(!Z.length)return"";const a=Z.reduce((t,s)=>t+s.fdp,0),b=Z.reduce((t,s)=>t+s.port,0);return line("Port facturé aux acheteurs",eur(a))+line("Écart sur le port (facturé − réel)",sg(a-b))})()}${line("Port réel payé",eur(port)+(ca?" ("+pc(port/ca*100)+" du CA)":""))}</div>`+
+  `<div class="card"><h2>Résumé</h2>${line("Bénéfice total",sg(tot))}${line("Chiffre d’affaires",eur(ca))}${line("Marge sur ventes",ca?pc(tot/ca*100):"—")}${line("Bénéfice moyen par pièce",sg(tot/A.reduce((a,s)=>a+(s.qte||1),0)))}${line("Pièces vendues",A.reduce((a,s)=>a+(s.qte||1),0))}${line("Bénéfice moyen par vente",sg(tot/A.length))}${line("Vente moyenne",eur(ca/A.length))}${line("Retour sur achat",ach?pc(tot/ach*100):"—")}${line("Frais eBay (total − virement)",eur(A.filter(s=>s.virmt>0).reduce((a,s)=>a+s.vente-s.virmt,0)))}${line("Ventes sans prix d’achat",A.filter(s=>!(s.achat>0)).length)}${(()=>{const Z=A.filter(s=>s.fdp>0);if(!Z.length)return"";const a=Z.reduce((t,s)=>t+s.fdp,0),b=Z.reduce((t,s)=>t+s.port,0);return line("Port facturé aux acheteurs",eur(a))+line("Écart sur le port (facturé − réel)",sg(a-b))})()}${line("Port réel payé",eur(port)+(ca?" ("+pc(port/ca*100)+" du CA)":""))}</div>`+evoCard(A)+
   `<div class="card"><h2>Par site de vente</h2>${bars(sites,r=>r[0],r=>r[1].pf,r=>`${r[1].n} vente${r[1].n>1?"s":""} · CA ${eur(r[1].ca)} · marge ${r[1].ca?pc(r[1].pf/r[1].ca*100):"—"} · moy. ${eur(r[1].pf/r[1].n)}`)}</div>`+
-  `<div class="card"><h2>Frais eBay et promotions</h2>${(()=>{const F=A.filter(s=>s.virmt>0&&s.vente>0).map(s=>({f:s.vente-s.virmt,p:(s.vente-s.virmt)/s.vente*100,pr:profit(s)}));if(!F.length)return`<div class="m">Renseigne le virement reçu pour voir tes frais.</div>`;const hi=F.filter(x=>x.p>5),lo=F.filter(x=>x.p<=5),sum=a=>a.reduce((t,x)=>t+x.f,0),avg=(a,k)=>a.length?a.reduce((t,x)=>t+x[k],0)/a.length:0;return line("Total des frais",eur(sum(F)))+line("Frais moyens",pc(avg(F,"p")))+line("Frais > 5 % (promo probable)",hi.length+" ventes · bénéfice moy. "+eur(avg(hi,"pr")))+line("Frais ≤ 5 %",lo.length+" ventes · bénéfice moy. "+eur(avg(lo,"pr")))})()}</div>`+`<div class="card"><h2>À l’unité ou en lot</h2>${bars(grp(s=>s.lot==="1"?"Lots":"À l’unité"),r=>r[0],r=>r[1].pf,r=>`${r[1].n} vente${r[1].n>1?"s":""} · moy. ${eur(r[1].pf/r[1].n)}`)}</div>`+`<div class="card"><h2>Par qualité (BE, BU, UNC…)</h2>${bars(grp(qualityOf),r=>r[0],r=>r[1].pf,r=>`${r[1].n} vente${r[1].n>1?"s":""} · moy. ${eur(r[1].pf/r[1].n)}`)}</div>`+`<div class="card"><h2>Évolution mensuelle</h2>${bars(mois,r=>r[0],r=>r[1])}</div>`+
+  `<div class="card"><h2>Frais eBay et promotions</h2>${(()=>{const F=A.filter(s=>s.virmt>0&&s.vente>0).map(s=>({f:s.vente-s.virmt,p:(s.vente-s.virmt)/s.vente*100,pr:profit(s)}));if(!F.length)return`<div class="m">Renseigne le virement reçu pour voir tes frais.</div>`;const hi=F.filter(x=>x.p>5),lo=F.filter(x=>x.p<=5),sum=a=>a.reduce((t,x)=>t+x.f,0),avg=(a,k)=>a.length?a.reduce((t,x)=>t+x[k],0)/a.length:0;return line("Total des frais",eur(sum(F)))+line("Frais moyens",pc(avg(F,"p")))+line("Frais > 5 % (promo probable)",hi.length+" ventes · bénéfice moy. "+eur(avg(hi,"pr")))+line("Frais ≤ 5 %",lo.length+" ventes · bénéfice moy. "+eur(avg(lo,"pr")))})()}</div>`+`<div class="card"><h2>À l’unité ou en lot</h2>${bars(grp(s=>s.lot==="1"?"Lots":"À l’unité"),r=>r[0],r=>r[1].pf,r=>`${r[1].n} vente${r[1].n>1?"s":""} · moy. ${eur(r[1].pf/r[1].n)}`)}</div>`+`<div class="card"><h2>Par qualité (BE, BU, UNC…)</h2>${bars(grp(qualityOf),r=>r[0],r=>r[1].pf,r=>`${r[1].n} vente${r[1].n>1?"s":""} · moy. ${eur(r[1].pf/r[1].n)}`)}</div>`+
   `<div class="card"><h2>Pièces les plus rentables</h2>${bars(pieces,r=>r[0].charAt(0).toUpperCase()+r[0].slice(1),r=>r[1].pf,r=>`${r[1].n} vendue${r[1].n>1?"s":""} · moy. ${eur(r[1].pf/r[1].n)}`)}</div>`+
   `<div class="card"><h2>Pays des acheteurs</h2>${bars(pays,r=>r[0],r=>r[1].pf,r=>`${r[1].n} vente${r[1].n>1?"s":""} · CA ${eur(r[1].ca)}`)}</div>`+
   `<div class="card"><h2>Records</h2>${line("Meilleure vente",rec(best))}${line("Moins bonne vente",rec(worst))}</div>`+
   `<div class="card"><h2>Suivi des colis</h2>${["À expédier","Expédié","Livré"].map(k=>line(k,st[k]||0)).join("")}${line("Virements en attente",att.length+" · "+eur(att.reduce((a,s)=>a+s.vente,0)))}</div>`;
+  const ch=$("#chart .chp");if(ch&&evoSel===evo.length-1)ch.scrollLeft=ch.scrollWidth;
 }
 // Interface utilisée par sync.js
 window.carnet={getState:()=>S,applyState:state=>{S=state;init()},toast};

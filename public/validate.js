@@ -38,6 +38,7 @@ export function isValidStock(k) {
     isId(k.id) &&
     isDate(k.date) &&
     isShort(k.piece) &&
+    ['quality', 'site'].every((key) => k[key] === undefined || isShort(k[key])) &&
     isId(k.qte) &&
     isNumber(k.prix)
   );

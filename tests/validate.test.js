@@ -7,7 +7,7 @@ test('accepte une vente complète', () => {
   assert.ok(isValidSale(sale()));
 });
 
-test('accepte les ventes créées depuis la feuille libre (champs vides)', () => {
+test('accepte une vente aux champs facultatifs vides', () => {
   assert.ok(isValidSale(sale({ virmt: '', fdp: undefined, stk: undefined, quality: undefined })));
 });
 
@@ -37,4 +37,12 @@ test('refuse un texte de plus de 1000 caractères dans une vente ou un achat', (
   assert.equal(isValidSale({ ...sale(), nom: 'x'.repeat(1001) }), false);
   assert.equal(isValidSale({ ...sale(), nom: 'x'.repeat(1000) }), true);
   assert.equal(isValidStock({ ...stockItem(), piece: 'x'.repeat(1001) }), false);
+});
+
+test('accepte la qualité et le site prévu d’un achat, facultatifs', () => {
+  assert.ok(isValidStock(stockItem()));
+  assert.ok(isValidStock(stockItem({ quality: 'BU', site: 'LBC' })));
+  assert.ok(isValidStock(stockItem({ quality: '', site: '' })));
+  assert.equal(isValidStock(stockItem({ quality: 3 })), false);
+  assert.equal(isValidStock(stockItem({ site: 'x'.repeat(1001) })), false);
 });

@@ -1,6 +1,6 @@
 # Carnet de ventes
 
-Application web mobile (iPhone et PC) pour suivre des ventes de pièces de monnaie sur eBay, Leboncoin et Facebook. Elle couvre les ventes, le bénéfice net (commissions, port, virements), le stock acheté en lots, une feuille de brouillon, un bilan détaillé, l'export Excel et les sauvegardes JSON.
+Application web mobile (iPhone et PC) pour suivre des ventes de pièces de monnaie sur eBay, Leboncoin et Facebook. Elle couvre les ventes, le bénéfice net (commissions, port, virements), le stock acheté en lots (une pièce du stock pré-remplit la vente), un bilan détaillé avec graphiques d’évolution, l'export Excel et les sauvegardes JSON.
 
 - **Frontend** : HTML/CSS/JS vanilla, sans étape de build (`public/`)
 - **API** : [Hono](https://hono.dev) (`src/`), comptes multiples gérés par un admin
@@ -27,16 +27,17 @@ Pour reprendre tes données existantes, exporte la sauvegarde JSON depuis l'anci
 
 ## Commandes
 
-| Commande                                   | Rôle                                                     |
-| ------------------------------------------ | -------------------------------------------------------- |
-| `npm run dev`                              | Serveur local, redémarre si `src/` ou `server.js` change |
-| `npm start`                                | Serveur local sans rechargement                          |
-| `npm test`                                 | Tests (`node:test`)                                      |
-| `npm test -- --test-name-pattern="import"` | Un seul test (par nom)                                   |
-| `npm run lint` / `npm run format`          | ESLint / Prettier                                        |
-| `npm run check`                            | Lint, format et tests (comme la CI)                      |
-| `npm run db:migrate`                       | Applique les migrations SQL                              |
-| `npm run admin -- create\|password e-mail` | Crée un admin / change son mot de passe                  |
+| Commande                                   | Rôle                                                                                     |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `npm run dev`                              | Serveur local, redémarre si `src/` ou `server.js` change                                 |
+| `npm start`                                | Serveur local sans rechargement                                                          |
+| `npm test`                                 | Tests (`node:test`)                                                                      |
+| `npm test -- --test-name-pattern="import"` | Un seul test (par nom)                                                                   |
+| `npm run lint` / `npm run format`          | ESLint / Prettier                                                                        |
+| `npm run check`                            | Lint, format et tests (comme la CI)                                                      |
+| `npm run db:migrate`                       | Applique les migrations SQL                                                              |
+| `npm run admin -- create\|password e-mail` | Crée un admin / change son mot de passe                                                  |
+| `npm run demo`                             | Sauvegarde fictive 2026 (`data/demo-2026.json`) à restaurer dans un compte de test local |
 
 ## Variables d'environnement
 
