@@ -1,10 +1,12 @@
 ---
-statut: acceptée
+statut: remplacée
 date: 2026-12-05
 tags: [decision, securite]
 ---
 
 # ADR-0004 — Mot de passe unique et cookie signé
+
+Remplacée par [[ADR-0012-comptes-multiples-et-admin]].
 
 ## Contexte
 

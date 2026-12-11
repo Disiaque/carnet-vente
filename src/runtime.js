@@ -5,9 +5,5 @@ import { createApp } from './app.js';
 export async function createAppFromEnv() {
   const db = await openDb();
   await migrate(db);
-  return createApp({
-    db,
-    password: process.env.APP_PASSWORD,
-    secret: process.env.SESSION_SECRET,
-  });
+  return createApp({ db, secret: process.env.SESSION_SECRET });
 }

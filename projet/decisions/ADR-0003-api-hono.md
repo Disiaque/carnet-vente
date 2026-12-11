@@ -6,6 +6,8 @@ tags: [decision, api]
 
 # ADR-0003 — API Hono partagée entre local et Vercel
 
+Signature de `createApp` modifiée par [[ADR-0012-comptes-multiples-et-admin]].
+
 ## Contexte
 
 L'API doit tourner à l'identique en local et en fonction Vercel.

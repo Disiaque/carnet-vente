@@ -1,10 +1,12 @@
 ---
-statut: acceptée
+statut: remplacée
 date: 2026-12-05
 tags: [decision, frontend, synchro]
 ---
 
 # ADR-0006 — Synchro hors ligne par file d'attente
+
+Remplacée par [[ADR-0015-carnet-uniquement-sur-le-serveur]].
 
 ## Contexte
 

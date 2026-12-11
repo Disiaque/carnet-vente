@@ -1,0 +1,197 @@
+/* Socle commun à index.html et admin.html : palette claire/sombre, formulaires,
+   boutons, cartes et fenêtres (utilisées aussi par compte.js). */
+:root {
+  --bg: #e9ecef;
+  --card: #fff;
+  --line: #d3d9e0;
+  --tx: #161c24;
+  --mu: #5d6978;
+  --ac: #c76a12;
+  --acx: #fff;
+  --ok: #12805c;
+  --ko: #c0392b;
+  --in: #f2f4f7;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #10161d;
+    --card: #18212b;
+    --line: #2a3643;
+    --tx: #e7ebf0;
+    --mu: #8b98a8;
+    --ac: #e8903a;
+    --acx: #1a1206;
+    --ok: #3ecf8e;
+    --ko: #ff7b6b;
+    --in: #0e141a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --bg: #10161d;
+  --card: #18212b;
+  --line: #2a3643;
+  --tx: #e7ebf0;
+  --mu: #8b98a8;
+  --ac: #e8903a;
+  --acx: #1a1206;
+  --ok: #3ecf8e;
+  --ko: #ff7b6b;
+  --in: #0e141a;
+  color-scheme: dark;
+}
+*,
+*::before,
+*::after {
+  box-sizing: inherit;
+}
+html,
+body {
+  margin: 0;
+}
+body {
+  background: var(--bg);
+  color: var(--tx);
+  font:
+    16px/1.4 Barlow,
+    system-ui,
+    -apple-system,
+    Segoe UI,
+    sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+.sub {
+  color: var(--mu);
+  font-size: 14px;
+}
+.row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+input,
+select,
+textarea {
+  width: 100%;
+  background: var(--in);
+  color: var(--tx);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 11px 12px;
+  font: inherit;
+  font-size: 16px;
+}
+input:focus,
+select:focus,
+textarea:focus,
+button:focus-visible {
+  outline: 2px solid var(--ac);
+  outline-offset: 1px;
+}
+label {
+  display: block;
+  font-size: 14px;
+  color: var(--mu);
+  margin: 0 0 4px;
+}
+.btn {
+  background: var(--ac);
+  color: var(--acx);
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 16px;
+  font:
+    600 16px Barlow,
+    sans-serif;
+}
+.btn.g {
+  background: var(--in);
+  color: var(--tx);
+  border: 1px solid var(--line);
+}
+.btn.d {
+  background: none;
+  color: var(--ko);
+  border: 1px solid var(--ko);
+}
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 20;
+}
+.modal.open {
+  display: flex;
+}
+/* Écrans de compte (connexion, chargement, clés) : l'interface derrière est floutée */
+.modal.lock {
+  background: rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+.sheet {
+  background: var(--card);
+  width: 100%;
+  max-width: 560px;
+  max-height: 94%;
+  overflow: auto;
+  border-radius: 16px 16px 0 0;
+  padding: 16px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+}
+.sheet h2 {
+  margin: 0 0 12px;
+  font-size: 22px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.card h2 {
+  margin: 0 0 8px;
+  font-size: 19px;
+}
+.hide {
+  display: none !important;
+}
+
+/* Secret affiché une seule fois (clé de secours, mot de passe provisoire) */
+.secret {
+  font:
+    600 18px/1.4 ui-monospace,
+    monospace;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+
+/* Étiquette (statut, rôle) */
+.tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 5px;
+  padding: 1px 7px;
+  background: var(--in);
+  border: 1px solid var(--line);
+  color: var(--ac);
+  margin-right: 6px;
+}
+.tag.ko {
+  color: var(--ko);
+  border-color: var(--ko);
+}
+
+/* Message d'erreur d'un formulaire */
+.err {
+  color: var(--ko);
+  min-height: 20px;
+  margin: 6px 0;
+}

@@ -1,10 +1,12 @@
 ---
-statut: acceptée
+statut: remplacée
 date: 2026-12-05
 tags: [decision, donnees]
 ---
 
 # ADR-0005 — Stockage JSON par ligne
+
+Remplacée par [[ADR-0013-chiffrement-bout-en-bout]].
 
 ## Contexte
 

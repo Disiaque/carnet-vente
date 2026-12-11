@@ -1,6 +1,6 @@
 ---
 name: relecture
-description: Relecture du Carnet de ventes par trois agents en lecture seule (cohérence, concision, docs), vérification des constats, rapport daté dans projet/revues/ et tâches ajoutées à projet/Tâches.md. Ne corrige rien.
+description: Relecture du Carnet de ventes par quatre agents en lecture seule (cohérence, concision, docs, sécurité), vérification des constats, rapport daté dans projet/revues/ et tâches ajoutées à projet/Tâches.md. Ne corrige rien.
 argument-hint: '[diff | chemin…]  (défaut : toute la codebase)'
 disable-model-invocation: true
 ---
@@ -16,7 +16,7 @@ Périmètre demandé : `$ARGUMENTS`
 ## Étapes
 
 1. **Préparer** : détermine la liste des fichiers du périmètre et la date du jour (`date +%F`).
-2. **Lancer en parallèle** (un seul message, trois appels Agent) `relecteur-coherence`, `relecteur-concision` et `relecteur-docs`. Donne à chacun le périmètre exact (liste de fichiers ou commande de diff). Rappelle-leur `.claude/skills/relecture/regles.md`.
+2. **Lancer en parallèle** (un seul message, quatre appels Agent) `relecteur-coherence`, `relecteur-concision`, `relecteur-docs` et `relecteur-securite`. Donne à chacun le périmètre exact (liste de fichiers ou commande de diff). Rappelle-leur `.claude/skills/relecture/regles.md`.
 3. **Vérifier chaque constat** toi-même dans le code avant de le retenir :
    - l'emplacement `fichier:ligne` existe et dit bien ce qui est affirmé ;
    - le constat ne contredit pas une ADR acceptée de `projet/decisions/` ;

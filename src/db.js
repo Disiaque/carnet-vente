@@ -5,6 +5,8 @@ import { createClient } from '@libsql/client';
 
 const MIGRATIONS_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'migrations');
 export const DEFAULT_DATABASE_URL = 'file:data/carnet.db';
+/** Horodatage ISO en SQL, pour les colonnes created_at / updated_at / setup_at. */
+export const NOW = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
 
 /**
  * Ouvre la base. En local : fichier SQLite (file:…) ; en production : Turso (libsql://…)

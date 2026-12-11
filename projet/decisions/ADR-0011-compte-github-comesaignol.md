@@ -1,10 +1,12 @@
 ---
-statut: acceptée
+statut: remplacée
 date: 2026-12-05
 tags: [decision, processus, github]
 ---
 
 # ADR-0011 — Repo GitHub sur le compte comesaignol
+
+Remplacée par [[ADR-0016-compte-github-disiaque]].
 
 ## Contexte
 
