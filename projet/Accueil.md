@@ -6,9 +6,9 @@ tags: [accueil]
 
 ## État
 
-- Version courante : **v0.5.0** — serveur local, API et base SQLite, synchro iPhone ↔ PC.
+- Version courante : **v0.6.0** — comptes, chiffrement de bout en bout, en production sur [carnet-vente-nine.vercel.app](https://carnet-vente-nine.vercel.app).
 - Code : [Disiaque/carnet-vente](https://github.com/Disiaque/carnet-vente) (privé, CI verte), voir [[ADR-0016-compte-github-disiaque]].
-- Prochain jalon : v0.6. Les comptes, le chiffrement et le carnet sur le serveur sont en production sur Vercel depuis le 2026-12-11. Restent la validation avec les données réelles, le tag et la PWA (voir [[Roadmap]]).
+- Prochain jalon : v0.7, l'app installable (PWA) (voir [[Roadmap]]).
 - Travail en cours et à faire : [[Tâches]].
 
 ## Navigation

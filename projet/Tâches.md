@@ -4,18 +4,18 @@ kanban-plugin: board
 
 ## À faire
 
-- [ ] **Prochaine session** : vérifier la production (URL du projet Vercel, `/api/health`, cookie `Secure`, en-têtes), créer le compte vendeur réel, restaurer la vraie sauvegarde JSON et contrôler les totaux du Bilan, puis taguer `v0.6.0` — [[2026-12-11]]
 - [ ] ADR sur l'hébergement (Vercel Hobby lié à GitHub Disiaque, Turso) — [[2026-12-11]]
-- [ ] PWA : manifeste, service worker (interface seulement, pas les données : [[ADR-0015-carnet-uniquement-sur-le-serveur]]), icônes (corrige aussi le favicon en 404)
+- [ ] PWA (v0.7) : manifeste, service worker (interface seulement, pas les données : [[ADR-0015-carnet-uniquement-sur-le-serveur]]), icônes (corrige aussi le favicon en 404)
 - [ ] Reformater `public/index.html` (PR dédiée, sans changement de comportement)
 - [ ] Intégrer au repo les tests navigateur (Playwright, lancés par la CI) : parcours complet, blocage hors ligne et reprise, comptes (première connexion, récupération, déconnexion)
 
 ## En cours
 
-- [ ] Fiche de vente en sections, recherche du stock, onglet Compte (PR #6, à fusionner)
 
 ## Fait
 
+- [x] v0.6.0 : production vérifiée ([carnet-vente-nine.vercel.app](https://carnet-vente-nine.vercel.app), `/api/health`, en-têtes, 401/403), compte vendeur réel et vraie sauvegarde restaurés
+- [x] Fiche de vente en sections, recherche du stock, onglet Compte (PR #6)
 - [x] Relecture de la PR #6 corrigée : 15 constats (3 importants, 12 mineurs) — [[2026-12-11-relecture-2]]
 - [x] Production : PR #1 à #5 fusionnées et déployées sur Vercel, admin créé dans Turso
 - [x] Comptes multiples, chiffrement de bout en bout, panneau admin (PR #3) ([[ADR-0012-comptes-multiples-et-admin]], [[ADR-0013-chiffrement-bout-en-bout]])
