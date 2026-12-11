@@ -6,7 +6,6 @@ kanban-plugin: board
 
 - [ ] **Prochaine session (1/2)** : tester en local toute la branche multi-utilisateurs (PR #3) — checklist dans [[2026-12-06#Prochaine session]]
 - [ ] **Prochaine session (2/2)** : premier déploiement sur Vercel avec Turso (sauvegarde JSON d'abord, fusion de la PR #3, admin créé en prod, restauration) — checklist dans [[2026-12-06#Prochaine session]]
-- [ ] Renouveler le token GitHub comesaignol avant le 2026-12-30 ([[ADR-0011-compte-github-comesaignol]])
 - [ ] PWA : manifeste, service worker (interface seulement, pas les données : [[ADR-0015-carnet-uniquement-sur-le-serveur]]), icônes (corrige aussi le favicon en 404)
 - [ ] Reformater `public/index.html` (PR dédiée, sans changement de comportement)
 - [ ] Intégrer au repo les tests navigateur (Playwright, lancés par la CI) : parcours complet, blocage hors ligne et reprise, comptes (première connexion, récupération, déconnexion)

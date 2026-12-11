@@ -57,7 +57,7 @@ Real user data lives in the DB (encrypted) and in exported JSON backups; the rul
 
 ## GitHub
 
-The repo is `comesaignol/carnet-vente` (private). **Never use `gh` here**: it is logged in as another account (Disiaque). Use `git` (credentials come from the repo-local helper) or the GitHub API with `curl` and the token in `~/.config/av-toiture/github-token`; never print the token. See ADR-0011.
+The repo is `Disiaque/carnet-vente` (private). Use `git` and `gh`, both authenticated as Disiaque; the repo-local commit identity is the Disiaque noreply address, required for Vercel Hobby deploys. See ADR-0016.
 
 ## Project management (`projet/`)
 

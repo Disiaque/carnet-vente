@@ -7,7 +7,7 @@ tags: [accueil]
 ## État
 
 - Version courante : **v0.5.0** — serveur local, API et base SQLite, synchro iPhone ↔ PC.
-- Code : [comesaignol/carnet-vente](https://github.com/comesaignol/carnet-vente) (privé, CI verte), voir [[ADR-0011-compte-github-comesaignol]].
+- Code : [Disiaque/carnet-vente](https://github.com/Disiaque/carnet-vente) (privé, CI verte), voir [[ADR-0016-compte-github-disiaque]].
 - Prochain jalon : v0.6, comptes, chiffrement et carnet uniquement sur le serveur (branche `feat/multi-utilisateurs`), PWA puis déploiement Vercel (voir [[Roadmap]]).
 - Travail en cours et à faire : [[Tâches]].
 
@@ -32,11 +32,12 @@ tags: [accueil]
 | [[ADR-0008-versions-par-tags]]                | Versions par tags git, `archive/` figé                          | acceptée  |
 | [[ADR-0009-relecture-et-coffre]]              | Relecture par agents et coffre projet                           | acceptée  |
 | [[ADR-0010-fusion-premier-rattachement]]      | Fusion au premier rattachement, suspension plutôt qu'écrasement | remplacée |
-| [[ADR-0011-compte-github-comesaignol]]        | Repo GitHub sur le compte comesaignol                           | acceptée  |
+| [[ADR-0011-compte-github-comesaignol]]        | Repo GitHub sur le compte comesaignol                           | remplacée |
 | [[ADR-0012-comptes-multiples-et-admin]]       | Comptes multiples, admin séparé, sessions en base               | acceptée  |
 | [[ADR-0013-chiffrement-bout-en-bout]]         | Chiffrement de bout en bout, clé de secours                     | acceptée  |
 | [[ADR-0014-relecteur-securite]]               | Quatrième relecteur : sécurité                                  | acceptée  |
 | [[ADR-0015-carnet-uniquement-sur-le-serveur]] | Carnet uniquement sur le serveur, app bloquée hors ligne        | acceptée  |
+| [[ADR-0016-compte-github-disiaque]]           | Repo GitHub sur le compte Disiaque                              | acceptée  |
 
 ## Commandes Claude Code
 
