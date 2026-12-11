@@ -1,6 +1,6 @@
 {
   "name": "carnet-vente",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "description": "Carnet de ventes : suivi des ventes de pièces (eBay, LBC, Facebook), PWA + API SQLite",
   "type": "module",
