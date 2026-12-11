@@ -23,7 +23,7 @@ The full list is in README.md. What matters when coding:
 - **Sync layer.** Every mutation in index.html calls `sync("pushSale"|"dropSale"|"pushStock"|"dropStock"|"pushMeta"|"importAll", …)`. When you add a new mutation path, add the matching `sync(...)` call or the change is lost at the next reload.
   - `sync()` forwards to `window.carnetSync`, which is defined by `public/sync.js` (an ES module).
   - Ops are keyed per object, coalesced in an in-memory queue, encrypted (ADR-0013) and sent immediately. When nothing is pending, sync.js pulls `GET /api/state`, decrypts and validates it, and replaces `S` through `window.carnet.applyState`.
-  - Until the carnet is loaded, or without the server, the app is blocked (`#omodal`: loading, or "Réessayer" / "Se déconnecter"). Pending ops (including a note being typed) stay in memory and are retried when the network comes back or after re-login to the same account. A rejected op (4xx) is dropped with a toast and the carnet is reloaded from the server.
+  - Until the carnet is loaded, or without the server, the app is blocked (`#omodal`: loading, or "Réessayer" / "Se déconnecter"). Pending ops stay in memory and are retried when the network comes back or after re-login to the same account. A rejected op (4xx) is dropped with a toast and the carnet is reloaded from the server.
   - The carnet lives only on the server (ADR-0015): never store carnet data in the browser; only the DEK is kept (IndexedDB). Legacy `carnet-ventes-*` localStorage keys are wiped on load.
   - index.html exposes `window.carnet = {getState, applyState, toast}` for this.
 - **Accounts and end-to-end encryption** (ADR-0012, ADR-0013).

@@ -14,6 +14,9 @@ test('accepte une vente aux champs facultatifs vides', () => {
 test('refuse une vente sans montant numérique ou avec une date invalide', () => {
   assert.equal(isValidSale(sale({ vente: '40' })), false);
   assert.equal(isValidSale(sale({ date: '14/03/2025' })), false);
+  for (const date of ['2026-13-01', '2026-02-30', '2026-00-10', '2026-01-32'])
+    assert.equal(isValidSale(sale({ date })), false, date);
+  assert.ok(isValidSale(sale({ date: '2028-02-29' })));
   assert.equal(isValidSale(sale({ id: -1 })), false);
 });
 

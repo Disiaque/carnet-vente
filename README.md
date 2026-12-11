@@ -68,7 +68,7 @@ public/      app (index.html), admin (admin.html), base.css, validate.js (règle
 src/         API Hono : app.js (routes), store.js (données chiffrées), users.js (comptes), auth.js (sessions), db.js, runtime.js
 api/         point d'entrée Vercel
 migrations/  schéma SQL versionné
-scripts/     migrate, admin
+scripts/     migrate, admin, demo
 tests/       tests API, validation et chiffrement
 archive/     anciennes versions figées (référence, ne pas modifier)
 projet/      coffre Obsidian : décisions (ADR), roadmap, tâches, journal, revues

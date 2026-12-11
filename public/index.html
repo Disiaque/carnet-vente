@@ -90,7 +90,7 @@ h1{margin:0;font-size:26px;letter-spacing:.2px}
   <div class="grid">
     <div class="full"><label for="stk">Pièce du stock (remplit la vente)</label><select id="stk"></select></div>
     <div><label>Date</label><input id="date" type="date"></div>
-    <div><label>Site</label><select id="site"><option>eBay</option><option>LBC</option><option>Facebook</option></select></div>
+    <div><label>Site</label><select id="site"></select></div>
     <div class="full"><label>Dénomination</label><input id="piece" list="dl-p" autocomplete="off" placeholder="Ex. 2 € Monaco 2025"></div><div class="full"><label for="quality">Qualité de la pièce</label><select id="quality"></select></div><select id="lot" class="hide"><option value="0">0</option><option value="1">1</option></select><div class="full"><label>Nombre de pièces (1 = à l’unité, plus = lot)</label><input id="qte" type="number" min="1" inputmode="numeric"></div>
     <div class="full"><label>Acheteur (facultatif)</label><input id="nom" autocomplete="off"></div>
     <div><label>Pays acheteur</label><input id="pays" list="dl-c" autocomplete="off"></div>
@@ -103,7 +103,7 @@ h1{margin:0;font-size:26px;letter-spacing:.2px}
   <div class="row"><button class="btn" id="save" style="flex:1">Enregistrer</button><button class="btn g" id="cancel">Fermer</button></div>
   <div class="row"><button class="btn g hide" id="track" style="flex:1">Suivre le colis</button><button class="btn d hide" id="del">Supprimer</button></div>
 </div></div>
-<div class="modal" id="smodal"><div class="sheet"><h2 id="smt">Nouvel achat</h2><div class="grid"><div><label>Date</label><input id="sdate" type="date"></div><div><label>Nombre de pièces</label><input id="sqte" type="number" min="1" inputmode="numeric"></div><div class="full"><label>Désignation</label><input id="spiece" list="dl-p" autocomplete="off" placeholder="Ex. lot 2 € BU 2024"></div><div><label for="squality">Qualité</label><select id="squality"></select></div><div><label for="ssite">Site prévu</label><select id="ssite"><option value="">Non précisé</option><option>eBay</option><option>LBC</option><option>Facebook</option></select></div><div class="full"><label>Prix total payé (€)</label><input id="sprix" type="number" step="0.01" inputmode="decimal"></div><div class="full"><label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="smix" style="width:auto"> Lot mélangé (pièces différentes, revendues une par une)</label></div></div><div class="sub" id="sinfo" style="margin:10px 0"></div><div class="row"><button class="btn" id="ssave" style="flex:1">Enregistrer</button><button class="btn g" id="scancel">Fermer</button></div><div class="row"><button class="btn g hide" id="ssell" style="flex:1">Vendre cette pièce</button><button class="btn d hide" id="sdel">Supprimer</button></div></div></div>
+<div class="modal" id="smodal"><div class="sheet"><h2 id="smt">Nouvel achat</h2><div class="grid"><div><label>Date</label><input id="sdate" type="date"></div><div><label>Nombre de pièces</label><input id="sqte" type="number" min="1" inputmode="numeric"></div><div class="full"><label>Désignation</label><input id="spiece" list="dl-p" autocomplete="off" placeholder="Ex. lot 2 € BU 2024"></div><div><label for="squality">Qualité</label><select id="squality"></select></div><div><label for="ssite">Site prévu</label><select id="ssite"></select></div><div class="full"><label>Prix total payé (€)</label><input id="sprix" type="number" step="0.01" inputmode="decimal"></div><div class="full"><label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="smix" style="width:auto"> Lot mélangé (pièces différentes, revendues une par une)</label></div></div><div class="sub" id="sinfo" style="margin:10px 0"></div><div class="row"><button class="btn" id="ssave" style="flex:1">Enregistrer</button><button class="btn g" id="scancel">Fermer</button></div><div class="row"><button class="btn g hide" id="ssell" style="flex:1">Vendre cette pièce</button><button class="btn d hide" id="sdel">Supprimer</button></div></div></div>
 <div class="modal lock" id="lmodal"><form class="sheet" id="lform"><h2>Connexion</h2><div class="sub" style="margin-bottom:10px">Connecte-toi pour accéder à ton carnet.</div><label for="lmail">E-mail</label><input id="lmail" type="email" autocomplete="username" required style="margin-bottom:10px"><label for="lpass">Mot de passe</label><input id="lpass" type="password" autocomplete="current-password" required><div class="sub err" id="lerr"></div><div class="row"><button class="btn" type="submit" style="flex:1">Se connecter</button></div><button class="btn g" type="button" id="lforgot" style="margin-top:10px;width:100%">Mot de passe oublié ?</button></form></div>
 <div class="modal lock" id="omodal"><div class="sheet"><h2 id="otitle"></h2><div class="sub" id="omsg" style="margin-bottom:12px"></div><div class="row"><button class="btn" id="oretry" style="flex:1">Réessayer</button><button class="btn g" id="ologout">Se déconnecter</button></div></div></div>
 <datalist id="dl-p"></datalist>
@@ -132,6 +132,9 @@ const qualitySelect = $("#quality");
 const qualityOptions = Object.entries(qualityLabels).map(([code,label])=>'<option value="'+code+'">'+label+'</option>').join("");
 qualitySelect.innerHTML = '<option value="">Non renseignée (détection via le titre)</option>' + qualityOptions;
 $("#squality").innerHTML = '<option value="">Non précisée</option>' + qualityOptions;
+const siteOptions = ["eBay","LBC","Facebook"].map(x=>"<option>"+x+"</option>").join("");
+$("#site").innerHTML = siteOptions;
+$("#ssite").innerHTML = '<option value="">Non précisé</option>' + siteOptions;
 
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const fd=d=>d?esc(String(d).split("-").reverse().join("/")):"";
@@ -157,7 +160,7 @@ function openForm(id){
   $("#mt").textContent=id?"Modifier la vente":"Nouvelle vente";
   ["date","site","piece","nom","pays","suivi","achat","port","vente","statut","virmt","lot","qte","fdp"].forEach(k=>$("#"+k).value=s[k]||(k==="statut"?"À expédier":k==="qte"?1:k==="lot"?"0":""));
   qualitySelect.value=qualityOf(s);
-  delete $("#site").dataset.touched;fillStk(s.stk);fillChips();$("#lotp").value="";$("#lotn").value="";$("#lotc").textContent="";$("#del").classList.toggle("hide",!id);$("#track").classList.toggle("hide",!s.suivi);
+  delete $("#site").dataset.touched;delete qualitySelect.dataset.touched;fillStk(s.stk);fillChips();$("#lotp").value="";$("#lotn").value="";$("#lotc").textContent="";$("#del").classList.toggle("hide",!id);$("#track").classList.toggle("hide",!s.suivi);
   $("#modal").classList.add("open");calc();
 }
 const close=()=>$("#modal").classList.remove("open");
@@ -167,8 +170,8 @@ $("#list").onclick=e=>{const b=e.target.closest(".sale");if(b)openForm(+b.datase
 document.querySelectorAll("#modal input,#modal select").forEach(i=>i.addEventListener("input",()=>{calc();$("#track").classList.toggle("hide",!$("#suivi").value)}));
 // Automatisation : le type de pièce déjà connu pré-remplit le prix d'achat et le port de la dernière vente identique
 $("#piece").addEventListener("change",()=>{if(editId)return;const p=$("#piece").value.trim().toLowerCase();const l=[...S.sales].reverse().find(s=>s.piece.toLowerCase()===p);if(l){if(!$("#achat").value)$("#achat").value=l.achat;if(!$("#port").value)$("#port").value=l.port;calc()}});
-// Un site choisi à la main n’est plus remplacé par celui de la pièce du stock
-$("#site").addEventListener("change",()=>$("#site").dataset.touched="1");
+// Un site ou une qualité choisis à la main ne sont plus remplacés par ceux de la pièce du stock
+[$("#site"),qualitySelect].forEach(e=>e.addEventListener("change",()=>e.dataset.touched="1"));
 // Automatisation : le suivi ouvre le site de suivi
 $("#track").onclick=()=>window.open("https://t.17track.net/fr#nums="+encodeURIComponent($("#suivi").value),"_blank","noopener,noreferrer");
 $("#save").onclick=()=>{const s=cur();if(!s.piece&&!s.vente){toast("Ajoute au moins une pièce et un prix");return}
@@ -257,15 +260,16 @@ $("#scancel").onclick=()=>$("#smodal").classList.remove("open");
 $("#smodal").onclick=e=>{if(e.target.id==="smodal")e.target.classList.remove("open")};
 $("#slist").onclick=e=>{const b=e.target.closest(".sale");if(b)openStock(+b.dataset.k)};
 ["sqte","sprix"].forEach(i=>$("#"+i).addEventListener("input",sinfo));
-$("#ssave").onclick=()=>{const k={id:sid||Date.now(),date:$("#sdate").value||today(),piece:$("#spiece").value.trim(),qte:Math.max(1,parseInt($("#sqte").value)||1),prix:n($("#sprix").value),mixed:$("#smix").checked,quality:$("#squality").value,site:$("#ssite").value};if(!k.piece){toast("Ajoute une désignation");return}if(!window.carnetValidate.isValidStock(k)){toast("Saisie invalide : vérifie le prix, la date et la longueur de la désignation");return}const i=S.stock.findIndex(x=>x.id===k.id);i>=0?S.stock[i]=k:S.stock.push(k);sync("pushStock",k);$("#smodal").classList.remove("open");renderAll();toast("Enregistré")};
-// Vendre une pièce du stock : ouvre une vente pré-remplie depuis cet achat
-$("#ssell").onclick=()=>{const id=sid;$("#smodal").classList.remove("open");openForm();$("#stk").value=id;lotCalc()};
+function saveStock(){const k={id:sid||Date.now(),date:$("#sdate").value||today(),piece:$("#spiece").value.trim(),qte:Math.max(1,parseInt($("#sqte").value)||1),prix:n($("#sprix").value),mixed:$("#smix").checked,quality:$("#squality").value,site:$("#ssite").value};if(!k.piece){toast("Ajoute une désignation");return null}if(!window.carnetValidate.isValidStock(k)){toast("Saisie invalide : vérifie le prix, la date et la longueur de la désignation");return null}const i=S.stock.findIndex(x=>x.id===k.id);i>=0?S.stock[i]=k:S.stock.push(k);sync("pushStock",k);$("#smodal").classList.remove("open");renderAll();return k}
+$("#ssave").onclick=()=>{if(saveStock())toast("Enregistré")};
+// Vendre une pièce du stock : enregistre la fiche (modifications comprises), puis ouvre une vente pré-remplie
+$("#ssell").onclick=()=>{const k=saveStock();if(!k)return;if(rem(k)<=0){toast("Plus de pièce en stock pour cet achat");return}openForm();$("#stk").value=k.id;lotCalc()};
 $("#sdel").onclick=()=>{if(confirm("Supprimer cet achat ?")){sync("dropStock",sid);S.stock=S.stock.filter(x=>x.id!==sid);$("#smodal").classList.remove("open");renderAll()}};
 // Achat en lot : le prix d’achat de la vente se calcule seul (prix du lot ÷ nb de pièces × pièces vendues)
-const lotCalc=()=>{const kk=S.stock.find(x=>x.id===+$("#stk").value);if(kk){const u=kk.prix/kk.qte,q0=Math.max(1,parseInt($("#qte").value)||1);$("#achat").value=(u*q0).toFixed(2);$("#lotc").textContent="Coût par pièce : "+eur(u)+" · achat de cette vente : "+eur(u*q0);if(!$("#piece").value&&!kk.mixed)$("#piece").value=kk.piece;if(!editId&&!qualitySelect.value&&kk.quality)qualitySelect.value=kk.quality;if(!editId&&kk.site&&!$("#site").dataset.touched)$("#site").value=kk.site;if(kk.mixed)$("#lotc").textContent+=" (coût moyen du lot : ajuste le prix d’achat si besoin)";calc();return}const p=n($("#lotp").value),k=parseInt($("#lotn").value)||0,q=Math.max(1,parseInt($("#qte").value)||1);if(p>0&&k>0){const u=p/k;$("#achat").value=(u*q).toFixed(2);$("#lotc").textContent="Coût par pièce : "+eur(u)+" · achat de cette vente : "+eur(u*q);calc()}else $("#lotc").textContent=""};
+const lotCalc=()=>{const kk=S.stock.find(x=>x.id===+$("#stk").value),p=n($("#lotp").value),k=parseInt($("#lotn").value)||0,q=Math.max(1,parseInt($("#qte").value)||1),u=kk?kk.prix/kk.qte:p>0&&k>0?p/k:0;if(!u){$("#lotc").textContent="";return}$("#achat").value=(u*q).toFixed(2);$("#lotc").textContent="Coût par pièce : "+eur(u)+" · achat de cette vente : "+eur(u*q);if(kk){if(!$("#piece").value&&!kk.mixed)$("#piece").value=kk.piece;if(!editId&&kk.quality&&!qualitySelect.dataset.touched)qualitySelect.value=kk.quality;if(!editId&&kk.site&&!$("#site").dataset.touched)$("#site").value=kk.site;if(kk.mixed)$("#lotc").textContent+=" (coût moyen du lot : ajuste le prix d’achat si besoin)"}calc()};
 ["lotp","lotn","qte","stk"].forEach(i=>$("#"+i).addEventListener("input",lotCalc));
 // Bilan : graphique d’évolution (semaine, mois, année), en SVG sans bibliothèque
-let gran="month",met="pf",evo=[],evoSel=-1;
+let gran="month",met="pf",evo=[],evoSel=-1,evoN=0;
 const MOIS=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
 const isoWeek=ds=>{const d=new Date(ds+"T12:00:00Z");d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7+3);const y=d.getUTCFullYear(),j4=new Date(Date.UTC(y,0,4,12));return[y,1+Math.round(((d-j4)/864e5-3+(j4.getUTCDay()+6)%7)/7)]};
 const perKey=(ds,g)=>{if(g==="year")return ds.slice(0,4);if(g==="month")return ds.slice(0,7);const[y,w]=isoWeek(ds);return y+"-S"+String(w).padStart(2,"0")};
@@ -273,11 +277,10 @@ const perLabel=(k,g,long)=>{if(g==="year")return k;if(g==="month"){const[y,m]=k.
 function buckets(A,g){
   const ds=A.map(s=>s.date).sort(),keys=[],o={};
   for(let d=new Date(ds[0]+"T12:00:00Z"),end=new Date(ds[ds.length-1]+"T12:00:00Z");d<=end;d.setUTCDate(d.getUTCDate()+1)){const k=perKey(d.toISOString().slice(0,10),g);if(!o[k]){o[k]={key:k,pf:0,ca:0,qte:0};keys.push(k)}}
-  A.forEach(s=>{const b=o[perKey(s.date,g)];b.pf+=profit(s);b.ca+=s.vente;b.qte+=s.qte||1});
+  A.forEach(s=>{const b=o[perKey(s.date,g)];if(!b)return;b.pf+=profit(s);b.ca+=s.vente;b.qte+=s.qte||1});
   let c=0;return keys.map(k=>(c+=o[k].pf,{...o[k],cum:c}));
 }
 const METS={pf:"Bénéfice",ca:"Chiffre d’affaires",qte:"Pièces vendues",cum:"Bénéfice cumulé"};
-const fmtV=(v,m)=>m==="qte"?String(v):eur(v);
 const tick=v=>met==="qte"?String(v):Math.abs(v)>=1e4?(v/1e3).toLocaleString("fr-FR")+" k€":v.toLocaleString("fr-FR")+" €";
 function chartSvg(R){
   // Dessiné à la taille réelle (texte lisible) ; l’axe des montants reste fixe quand le tracé défile
@@ -290,7 +293,7 @@ function chartSvg(R){
   let ax="",g="";
   for(let t=lo;t<=hi+step/2;t+=step){ax+=`<text x="${pl-6}" y="${y(t)+4}" text-anchor="end">${tick(+t.toFixed(2))}</text>`;g+=`<line class="gl" x1="0" x2="${pw}" y1="${y(t)}" y2="${y(t)}"/>`}
   const every=Math.ceil(n/Math.max(1,Math.floor(pw/(gran==="month"?52:36))));
-  R.forEach((r,i)=>{g+=`<rect class="hit${i===evoSel?" on":""}" data-i="${i}" x="${x0(i)}" y="${pt}" width="${slot}" height="${ph}"><title>${esc(perLabel(r.key,gran,1))} : ${esc(fmtV(r[met],met))}</title></rect>`;if(i%every===0)g+=`<text x="${x0(i)+slot/2}" y="${H-6}" text-anchor="middle">${esc(perLabel(r.key,gran))}</text>`});
+  R.forEach((r,i)=>{g+=`<rect class="hit${i===evoSel?" on":""}" data-i="${i}" x="${x0(i)}" y="${pt}" width="${slot}" height="${ph}"><title>${esc(perLabel(r.key,gran,1))} : ${esc(met==="qte"?r.qte:eur(r[met]))}</title></rect>`;if(i%every===0)g+=`<text x="${x0(i)+slot/2}" y="${H-6}" text-anchor="middle">${esc(perLabel(r.key,gran))}</text>`});
   if(met==="cum"){
     const pts=R.map((r,i)=>[x0(i)+slot/2,y(r.cum)]);
     g+=`<polyline class="ln" points="${pts.map(q=>q.map(c=>c.toFixed(1)).join(",")).join(" ")}"/>`;
@@ -301,16 +304,16 @@ function chartSvg(R){
       g+=`<path class="${met==="pf"?(neg?"bn":"bp"):"ba"}" d="M${x},${y0}V${yt+e}Q${x},${yt} ${x+rr},${yt}H${x+bw-rr}Q${x+bw},${yt} ${x+bw},${yt+e}V${y0}Z"/>`});
   }
   g+=`<line class="zl" x1="0" x2="${pw}" y1="${y0}" y2="${y0}"/>`;
-  return `<svg class="cha" width="${pl}" height="${H}" aria-hidden="true">${ax}</svg><div class="chp"><svg width="${pw}" height="${H}" role="img" aria-label="${esc(METS[met])} par ${gran==="week"?"semaine":gran==="month"?"mois":"année"}">${g}</svg></div>`;
+  return `<svg width="${pl}" height="${H}" aria-hidden="true">${ax}</svg><div class="chp"><svg width="${pw}" height="${H}" role="img" aria-label="${esc(METS[met])} par ${gran==="week"?"semaine":gran==="month"?"mois":"année"}">${g}</svg></div>`;
 }
 const evoRead=()=>{const r=evo[evoSel];return r?`<b>${esc(perLabel(r.key,gran,1))}</b> · bénéfice ${sg(r.pf)} · CA ${eur(r.ca)} · ${r.qte} pièce${r.qte>1?"s":""} · cumulé ${sg(r.cum)}`:""};
 function evoCard(A){
-  evo=buckets(A,gran);if(evoSel<0||evoSel>=evo.length)evoSel=evo.length-1;
+  evo=buckets(A.filter(s=>s.date>="2000"&&s.date<"2101"),gran);if(!evo.length)return"";if(evoSel<0||evo.length!==evoN)evoSel=evo.length-1;evoN=evo.length;
   const seg=(attr,opts,cur)=>`<div class="seg">${opts.map(([k,l])=>`<button type="button" data-${attr}="${k}"${k===cur?' class="on" aria-pressed="true"':' aria-pressed="false"'}>${l}</button>`).join("")}</div>`;
   return `<div class="card"><h2>Évolution</h2>${seg("gran",[["week","Semaine"],["month","Mois"],["year","Année"]],gran)}${seg("met",Object.entries(METS),met)}<div class="chart" id="chart">${chartSvg(evo)}</div><div class="sub" id="chr" style="margin-top:6px">${evoRead()}</div><details style="margin-top:8px"><summary class="sub">Voir le tableau</summary>${[...evo].reverse().map(r=>`<div class="nl"><span>${esc(perLabel(r.key,gran,1))}</span><span>${sg(r.pf)} · ${eur(r.ca)} · ${r.qte} p.</span></div>`).join("")}</details></div>`;
 }
 $("#bilan").addEventListener("click",e=>{const b=e.target.closest("[data-gran],[data-met]");if(b){if(b.dataset.gran){gran=b.dataset.gran;evoSel=-1}else met=b.dataset.met;renderBilan();return}const h=e.target.closest("[data-i]");if(h){evoSel=+h.dataset.i;const sc=$("#chart .chp").scrollLeft;$("#chart").innerHTML=chartSvg(evo);$("#chart .chp").scrollLeft=sc;$("#chr").innerHTML=evoRead()}});
-$("#bilan").addEventListener("change",e=>{if(e.target.id==="per"){per=e.target.value;renderBilan()}});
+$("#bilan").addEventListener("change",e=>{if(e.target.id==="per"){per=e.target.value;evoSel=-1;renderBilan()}});
 let rsz;addEventListener("resize",()=>{clearTimeout(rsz);rsz=setTimeout(()=>{if(!$("#v-bilan").classList.contains("hide"))renderBilan()},150)});
 function renderBilan(){
   const t=today(),d30=new Date(Date.now()-30*864e5).toISOString().slice(0,10);

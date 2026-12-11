@@ -10,7 +10,12 @@ const isText = (value) => typeof value === 'string';
 // limite du serveur (64 Ko).
 const MAX_FIELD = 1000;
 const isShort = (value) => isText(value) && value.length <= MAX_FIELD;
-const isDate = (value) => isText(value) && /^\d{4}-\d{2}-\d{2}$/.test(value);
+// Date qui existe au calendrier (pas de 2026-13-01) : le Bilan découpe les ventes par période.
+const isDate = (value) => {
+  if (!isText(value) || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const time = Date.parse(value + 'T12:00:00Z');
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value;
+};
 const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
 const isId = (value) => Number.isSafeInteger(value) && value > 0;
 const isUnique = (rows) => new Set(rows.map((row) => row.id)).size === rows.length;

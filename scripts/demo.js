@@ -55,11 +55,12 @@ const id = () => (nextId += int(1000, 60000));
 
 // Achats de stock : environ 40 sur l'année, à l'unité, en lot ou en lot mélangé.
 const stock = [];
+const baseOf = new Map(); // achat → pièce de référence (lots non mélangés)
 for (let i = 0; i < 40; i++) {
   const [piece, quality, unit] = pick(PIECES);
   const mixed = rnd() < 0.15;
   const qte = mixed ? int(10, 30) : pick([1, 1, 2, 3, 5, 10]);
-  stock.push({
+  const k = {
     id: id(),
     date: dayOfYear(int(0, 320)),
     piece: mixed ? `Lot mélangé ${qte} pièces 2 €` : qte > 1 ? `Lot ${qte} × ${piece}` : piece,
@@ -68,8 +69,13 @@ for (let i = 0; i < 40; i++) {
     mixed,
     quality: mixed ? '' : quality,
     site: pick(SITES),
-    _base: mixed ? null : piece,
-  });
+  };
+  stock.push(k);
+  if (!mixed)
+    baseOf.set(
+      k.id,
+      PIECES.find((p) => p[0] === piece),
+    );
 }
 stock.sort((a, b) => a.date.localeCompare(b.date));
 const left = new Map(stock.map((k) => [k.id, k.qte]));
@@ -84,7 +90,7 @@ while (sales.length < 150) {
   let piece, quality, achat, ref, base;
   let qte;
   if (sold) {
-    base = sold._base ? PIECES.find((p) => p[0] === sold._base) : pick(PIECES);
+    base = baseOf.get(sold.id) ?? pick(PIECES);
     qte = Math.min(left.get(sold.id), rnd() < 0.15 ? int(2, 3) : 1);
     left.set(sold.id, left.get(sold.id) - qte);
     piece = base[0];
@@ -128,10 +134,7 @@ while (sales.length < 150) {
 
 const data = {
   sales,
-  stock: stock.map((k) => {
-    delete k._base;
-    return k;
-  }),
+  stock,
   notes: '',
   fees: FEES,
   lastCountry: 'France',
