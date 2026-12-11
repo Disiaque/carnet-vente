@@ -16,6 +16,7 @@ kanban-plugin: board
 
 ## Fait
 
+- [x] Relecture stock / Bilan / démo corrigée : 12 constats (1 important, 11 mineurs ; `MOIS` gardé) — [[2026-12-11-relecture]]
 - [x] Commit et PR de la branche multi-utilisateurs (PR #3)
 - [x] Relecture 3 corrigée : 29 constats (3 importants, 26 mineurs) — [[2026-12-06-relecture-3]]
 - [x] Relecture 2 corrigée : 26 constats (11 importants, 15 mineurs) — [[2026-12-06-relecture-2]]

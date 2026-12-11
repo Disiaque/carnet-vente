@@ -7,13 +7,16 @@ test('accepte une vente complète', () => {
   assert.ok(isValidSale(sale()));
 });
 
-test('accepte les ventes créées depuis la feuille libre (champs vides)', () => {
+test('accepte une vente aux champs facultatifs vides', () => {
   assert.ok(isValidSale(sale({ virmt: '', fdp: undefined, stk: undefined, quality: undefined })));
 });
 
 test('refuse une vente sans montant numérique ou avec une date invalide', () => {
   assert.equal(isValidSale(sale({ vente: '40' })), false);
   assert.equal(isValidSale(sale({ date: '14/03/2025' })), false);
+  for (const date of ['2026-13-01', '2026-02-30', '2026-00-10', '2026-01-32'])
+    assert.equal(isValidSale(sale({ date })), false, date);
+  assert.ok(isValidSale(sale({ date: '2028-02-29' })));
   assert.equal(isValidSale(sale({ id: -1 })), false);
 });
 
@@ -37,4 +40,12 @@ test('refuse un texte de plus de 1000 caractères dans une vente ou un achat', (
   assert.equal(isValidSale({ ...sale(), nom: 'x'.repeat(1001) }), false);
   assert.equal(isValidSale({ ...sale(), nom: 'x'.repeat(1000) }), true);
   assert.equal(isValidStock({ ...stockItem(), piece: 'x'.repeat(1001) }), false);
+});
+
+test('accepte la qualité et le site prévu d’un achat, facultatifs', () => {
+  assert.ok(isValidStock(stockItem()));
+  assert.ok(isValidStock(stockItem({ quality: 'BU', site: 'LBC' })));
+  assert.ok(isValidStock(stockItem({ quality: '', site: '' })));
+  assert.equal(isValidStock(stockItem({ quality: 3 })), false);
+  assert.equal(isValidStock(stockItem({ site: 'x'.repeat(1001) })), false);
 });

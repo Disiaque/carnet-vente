@@ -9,6 +9,7 @@ node_modules/
 # Base de données locale
 data/*.db
 data/*.db-*
+data/demo-*.json
 
 # Vercel
 .vercel/

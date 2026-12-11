@@ -61,7 +61,7 @@ const statusFromQueue = () => setStatus(queue.length ? 'Envoi…' : 'Enregistré
  */
 function block(title, message, { retry = true } = {}) {
   ready = false;
-  if (metaTimer) queueMeta(); // une note en cours de frappe reste dans la file
+  if (metaTimer) queueMeta(); // un réglage en cours de frappe reste dans la file
   $('#otitle').textContent = title;
   $('#omsg').textContent = message;
   $('#oretry').classList.toggle('hide', !retry);
@@ -226,7 +226,7 @@ window.carnetSync = {
   ),
   dropStock: (id) => enqueue({ key: 'stock:' + id, method: 'DELETE', path: '/stock/' + id }),
   pushMeta() {
-    // Les notes changent à chaque frappe : on regroupe les envois.
+    // Les commissions changent à chaque frappe : on regroupe les envois.
     if (!ready) return;
     edits++;
     clearTimeout(metaTimer);
@@ -243,7 +243,7 @@ window.carnetSync = {
 function queueMeta() {
   clearTimeout(metaTimer);
   metaTimer = null;
-  // Seuls les réglages sont validés : une vente invalide ne doit pas bloquer les notes.
+  // Seuls les réglages sont validés : une vente invalide ne doit pas bloquer les réglages.
   const settings = settingsOf(
     validate.normalizeState({ ...settingsOf(carnet().getState()), sales: [] }),
   );
