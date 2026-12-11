@@ -42,6 +42,12 @@ h1{margin:0;font-size:26px;letter-spacing:.2px}
 .nl{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}.nl>:last-child{text-align:right}
 .seg{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.seg button{flex:1 1 auto;background:var(--in);border:1px solid var(--line);color:var(--mu);border-radius:8px;padding:8px 10px;font:inherit;font-size:15px}.seg button.on{color:var(--ac);border-color:var(--ac);font-weight:600}
 .chart{display:flex;margin-top:4px}.chart svg{display:block;flex:none}.chart .chp{overflow-x:auto;flex:1;min-width:0}.chart text{fill:var(--mu);font-size:11px;font-variant-numeric:tabular-nums}.chart .gl{stroke:var(--line);stroke-width:1}.chart .zl{stroke:var(--mu);stroke-width:1}.chart .hit{fill:transparent;cursor:pointer}.chart .hit:hover,.chart .hit.on{fill:var(--in)}.chart path,.chart .ln,.chart .dot{pointer-events:none}.chart .bp{fill:var(--ok)}.chart .bn{fill:var(--ko)}.chart .ba{fill:var(--ac)}.chart .ln{fill:none;stroke:var(--ac);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.chart .dot{fill:var(--ac);stroke:var(--card);stroke-width:2}
+.sec{font-family:"Barlow Semi Condensed",sans-serif;font-weight:700;font-size:15px;letter-spacing:.4px;text-transform:uppercase;color:var(--mu);border-bottom:1px solid var(--line);padding:10px 0 4px;margin-top:4px}
+.is-auto input,.is-auto select{background:color-mix(in srgb,var(--ac) 9%,var(--in));border-color:color-mix(in srgb,var(--ac) 45%,var(--line))}.is-auto label::after{content:" · auto";color:var(--ac);font-weight:600}
+.key label{font-weight:600;color:var(--tx)}.key input{border:2px solid var(--ac);font-size:20px;font-weight:600}
+.psum{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--in);border:1px solid var(--line);border-left:4px solid var(--ac);border-radius:10px;padding:10px 12px}.psum span{overflow-wrap:anywhere}.psum .btn{padding:6px 12px;flex:none}
+.stkres{display:grid;gap:4px;margin-top:6px;max-height:300px;overflow-y:auto}.stkres button{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 10px;color:inherit;font:inherit}.stkres button small{display:block;color:var(--mu);font-size:13px}
+#buyer summary{cursor:pointer;padding:6px 0}
 .empty{text-align:center;color:var(--mu);padding:34px 10px}
 .toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:20px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
 .toast.on{opacity:1}
@@ -50,7 +56,7 @@ h1{margin:0;font-size:26px;letter-spacing:.2px}
 </head>
 <body>
 <div class="wrap">
-  <header><div><h1>Carnet de ventes</h1><div class="sub"><span id="sub"></span><span id="sync"></span></div></div><div class="hbtn"><button class="btn g" id="theme" aria-label="Changer de thème">☾</button><button class="btn g hide" id="logout" aria-label="Se déconnecter" title="Se déconnecter"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button></div></header>
+  <header><div><h1>Carnet de ventes</h1><div class="sub"><span id="sub"></span><span id="sync"></span></div></div><div class="hbtn"><button class="btn g" id="theme" aria-label="Changer de thème">☾</button></div></header>
 
   <section id="v-ventes">
     <div class="hero" id="hero"></div>
@@ -62,10 +68,19 @@ h1{margin:0;font-size:26px;letter-spacing:.2px}
 
   <section id="v-bilan" class="hide">
     <div id="bilan"></div>
+  </section>
+
+  <section id="v-compte" class="hide">
+    <div class="card hide" id="compte">
+      <h2>Mon compte</h2>
+      <div class="sub" style="margin-bottom:10px">Connecté en tant que <b id="cmail"></b>. Ton compte a été configuré à ta première connexion<span id="csetup"></span> ; ton carnet est chiffré : personne d’autre ne peut le lire. Si ce n’est pas toi qui as choisi ton mot de passe à ce moment-là, télécharge une sauvegarde et demande une réinitialisation.</div>
+      <div class="row" style="flex-wrap:wrap"><button class="btn g" id="cpass">Changer le mot de passe</button><button class="btn g" id="crec">Nouvelle clé de secours</button></div>
+      <button class="btn d" id="logout" style="margin-top:10px;width:100%">Se déconnecter</button>
+    </div>
     <div class="card">
       <h2>Commissions des sites</h2>
       <div class="sub" style="margin-bottom:8px">Pourcentage retiré du prix de vente (laisse 0 si aucun). Il est déduit automatiquement du bénéfice.</div>
-      <div class="grid"><div><label>eBay %</label><input id="fe" type="number" step="0.1" inputmode="decimal"></div><div><label>LBC %</label><input id="fl" type="number" step="0.1" inputmode="decimal"></div><div><label>Facebook %</label><input id="ff" type="number" step="0.1" inputmode="decimal"></div></div><div style="margin-top:10px"><label>Arrondi des FDP facturés (au-dessus du port réel)</label><select id="rnd"><option value="0">Aucun</option><option value="0.5">Au 0,50 € supérieur</option><option value="1">À l’euro supérieur</option></select></div>
+      <div class="grid"><div><label>eBay %</label><input id="fe" type="number" step="0.1" inputmode="decimal"></div><div><label>LBC %</label><input id="fl" type="number" step="0.1" inputmode="decimal"></div><div><label>Facebook %</label><input id="ff" type="number" step="0.1" inputmode="decimal"></div></div>
     </div>
     <div class="card">
       <h2>Données</h2>
@@ -74,30 +89,36 @@ h1{margin:0;font-size:26px;letter-spacing:.2px}
       <input id="backup-file" type="file" accept=".json,application/json" hidden>
       <button class="btn g" id="paste-backup" style="margin-top:10px">Coller une ancienne sauvegarde</button>
     </div>
-    <div class="card hide" id="compte">
-      <h2>Mon compte</h2>
-      <div class="sub" style="margin-bottom:10px">Connecté en tant que <b id="cmail"></b>. Ton compte a été configuré à ta première connexion<span id="csetup"></span> ; ton carnet est chiffré : personne d’autre ne peut le lire. Si ce n’est pas toi qui as choisi ton mot de passe à ce moment-là, télécharge une sauvegarde et demande une réinitialisation.</div>
-      <div class="row" style="flex-wrap:wrap"><button class="btn g" id="cpass">Changer le mot de passe</button><button class="btn g" id="crec">Nouvelle clé de secours</button></div>
-    </div>
   </section>
 </div>
 
 <button class="fab" id="add" aria-label="Ajouter une vente">+</button>
-<nav class="tabs"><button data-t="ventes" class="on">Ventes</button><button data-t="stock">Stock</button><button data-t="bilan">Bilan</button></nav>
+<nav class="tabs"><button data-t="ventes" class="on">Ventes</button><button data-t="stock">Stock</button><button data-t="bilan">Bilan</button><button data-t="compte">Compte</button></nav>
 
 <div class="modal" id="modal"><div class="sheet">
   <h2 id="mt">Nouvelle vente</h2>
   <div class="grid">
-    <div class="full"><label for="stk">Pièce du stock (remplit la vente)</label><select id="stk"></select></div>
+    <div class="full sec">Pièce</div>
+    <div class="full"><label for="stkq">Pièce du stock (remplit la vente)</label><div class="row" style="margin:0"><input id="stkq" type="search" autocomplete="off" placeholder="Rechercher dans le stock…"><button type="button" class="btn g hide" id="stkx" aria-label="Délier la pièce du stock">×</button></div><div id="stkres" class="stkres hide"></div><select id="stk" hidden></select></div>
+    <div class="full psum hide" id="psum"><span id="psumt"></span><button type="button" class="btn g" id="pedit">Modifier</button></div>
+    <div class="full grid" id="pfields" style="margin:0">
+      <div class="full"><label>Dénomination</label><input id="piece" list="dl-p" autocomplete="off" placeholder="Ex. 2 € Monaco 2025"></div>
+      <div class="full"><label for="quality">Qualité de la pièce</label><select id="quality"></select></div>
+      <div><label>Nombre de pièces</label><input id="qte" type="number" min="1" inputmode="numeric"></div>
+      <div><label>Prix d’achat (€)</label><input id="achat" type="number" step="0.01" inputmode="decimal" placeholder="Peut venir plus tard"></div>
+      <div class="full sub" id="lotc"></div>
+    </div>
+    <div class="full sec">Vente</div>
+    <div class="full key"><label for="vente">Prix total port inclus (€)</label><input id="vente" type="number" step="0.01" inputmode="decimal"></div>
     <div><label>Date</label><input id="date" type="date"></div>
     <div><label>Site</label><select id="site"></select></div>
-    <div class="full"><label>Dénomination</label><input id="piece" list="dl-p" autocomplete="off" placeholder="Ex. 2 € Monaco 2025"></div><div class="full"><label for="quality">Qualité de la pièce</label><select id="quality"></select></div><select id="lot" class="hide"><option value="0">0</option><option value="1">1</option></select><div class="full"><label>Nombre de pièces (1 = à l’unité, plus = lot)</label><input id="qte" type="number" min="1" inputmode="numeric"></div>
-    <div class="full"><label>Acheteur (facultatif)</label><input id="nom" autocomplete="off"></div>
-    <div><label>Pays acheteur</label><input id="pays" list="dl-c" autocomplete="off"></div>
-    <div><label>N° de suivi (facultatif)</label><input id="suivi" autocapitalize="characters" autocomplete="off"></div>
-    <div><label>Prix d’achat (€), peut venir plus tard</label><input id="achat" type="number" step="0.01" inputmode="decimal"></div>
-    <div><label>Port réel payé à La Poste (€)</label><input id="port" type="number" step="0.01" inputmode="decimal"></div>
-    <div><label>FDP facturés à l’acheteur (€)</label><input id="fdp" type="number" step="0.01" inputmode="decimal"></div><div class="full" id="chips" style="display:flex;gap:6px;flex-wrap:wrap"></div><div><label>Lot acheté : prix (€)</label><input id="lotp" type="number" step="0.01" inputmode="decimal"></div><div><label>Lot acheté : nb de pièces</label><input id="lotn" type="number" min="1" inputmode="numeric"></div><div class="full sub" id="lotc"></div><div class="full"><label>Prix total port inclus (€)</label><input id="vente" type="number" step="0.01" inputmode="decimal"></div><div><label>Statut du colis</label><select id="statut"><option>À expédier</option><option>Expédié</option><option>Livré</option></select></div><div><label>Virement eBay reçu (€)</label><input id="virmt" type="number" step="0.01" inputmode="decimal" placeholder="Vide = en attente"></div>
+    <div class="full"><label>Virement reçu (€)</label><input id="virmt" type="number" step="0.01" inputmode="decimal" placeholder="Vide = en attente"></div>
+    <div class="full sec">Expédition</div>
+    <div><label>Port réel payé (€)</label><input id="port" type="number" step="0.01" inputmode="decimal"></div>
+    <div><label>Statut du colis</label><select id="statut"><option>À expédier</option><option>Expédié</option><option>Livré</option></select></div>
+    <div class="full" id="chips" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+    <div class="full"><label>N° de suivi (facultatif)</label><input id="suivi" autocapitalize="characters" autocomplete="off"></div>
+    <details class="full" id="buyer"><summary class="sub" id="buyers">Acheteur et pays (facultatif)</summary><div class="grid" style="margin-top:8px"><div><label>Acheteur</label><input id="nom" autocomplete="off"></div><div><label>Pays</label><input id="pays" list="dl-c" autocomplete="off"></div></div></details>
   </div>
   <div class="prev"><div><div class="sub">Bénéfice</div><div class="sub" id="pdet"></div></div><b id="pval">0,00 €</b></div>
   <div class="row"><button class="btn" id="save" style="flex:1">Enregistrer</button><button class="btn g" id="cancel">Fermer</button></div>
@@ -151,16 +172,16 @@ function renderList(){
   $("#dl-p").innerHTML=[...new Set(S.sales.map(s=>s.piece).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join("");
 }
 function calc(){
-  const s=cur();const p=profit(s);$("#pval").innerHTML=sg(p)+(s.qte>1?`<small style="display:block;font-size:14px;font-weight:500;text-align:right">${eur(p/s.qte)} par pièce</small>`:"");
+  const s=cur();psum();$("#buyers").textContent="Acheteur et pays (facultatif)"+(s.nom||s.pays?" · "+[s.nom,s.pays].filter(Boolean).join(", "):"");const p=profit(s);$("#pval").innerHTML=sg(p)+(s.qte>1?`<small style="display:block;font-size:14px;font-weight:500;text-align:right">${eur(p/s.qte)} par pièce</small>`:"");
   $("#pdet").textContent=(s.virmt>0?"reçu "+eur(s.virmt)+" (frais eBay "+eur(s.vente-s.virmt)+")":"vente "+eur(s.vente)+(fee(s.site,s.vente)?" − "+eur(fee(s.site,s.vente))+" comm.":""))+" − achat "+eur(s.achat)+" − port "+eur(s.port);
 }
-function cur(){return{id:editId||Date.now(),date:$("#date").value||today(),site:$("#site").value,piece:$("#piece").value.trim(),quality:qualitySelect.value,nom:$("#nom").value.trim(),pays:$("#pays").value.trim(),suivi:$("#suivi").value.trim().toUpperCase(),achat:n($("#achat").value),port:n($("#port").value),vente:n($("#vente").value),statut:$("#statut").value,virmt:n($("#virmt").value),fdp:n($("#fdp").value),stk:+$("#stk").value||"",lot:(parseInt($("#qte").value)||1)>1?"1":"0",qte:Math.max(1,parseInt($("#qte").value)||1)}}
+function cur(){return{id:editId||Date.now(),date:$("#date").value||today(),site:$("#site").value,piece:$("#piece").value.trim(),quality:qualitySelect.value,nom:$("#nom").value.trim(),pays:$("#pays").value.trim(),suivi:$("#suivi").value.trim().toUpperCase(),achat:n($("#achat").value),port:n($("#port").value),vente:n($("#vente").value),statut:$("#statut").value,virmt:n($("#virmt").value),fdp:S.sales.find(x=>x.id===editId)?.fdp,stk:+$("#stk").value||"",lot:(parseInt($("#qte").value)||1)>1?"1":"0",qte:Math.max(1,parseInt($("#qte").value)||1)}}
 function openForm(id){
   editId=id||null;const s=S.sales.find(x=>x.id===id)||{date:today(),site:"eBay",pays:S.lastCountry,piece:"",nom:"",suivi:"",achat:"",port:"",vente:"",statut:"À expédier",virmt:"",lot:"0",qte:1};
   $("#mt").textContent=id?"Modifier la vente":"Nouvelle vente";
-  ["date","site","piece","nom","pays","suivi","achat","port","vente","statut","virmt","lot","qte","fdp"].forEach(k=>$("#"+k).value=s[k]||(k==="statut"?"À expédier":k==="qte"?1:k==="lot"?"0":""));
+  ["date","site","piece","nom","pays","suivi","achat","port","vente","statut","virmt","qte"].forEach(k=>$("#"+k).value=s[k]||(k==="statut"?"À expédier":k==="qte"?1:""));
   qualitySelect.value=qualityOf(s);
-  delete $("#site").dataset.touched;delete qualitySelect.dataset.touched;fillStk(s.stk);fillChips();$("#lotp").value="";$("#lotn").value="";$("#lotc").textContent="";$("#del").classList.toggle("hide",!id);$("#track").classList.toggle("hide",!s.suivi);
+  delete $("#site").dataset.touched;delete qualitySelect.dataset.touched;document.querySelectorAll("#modal .is-auto").forEach(d=>d.classList.remove("is-auto"));$("#buyer").open=!!s.nom;fillStk(s.stk);stkShow(s.stk);fillChips();$("#lotc").textContent="";$("#del").classList.toggle("hide",!id);$("#track").classList.toggle("hide",!s.suivi);
   $("#modal").classList.add("open");calc();
 }
 const close=()=>$("#modal").classList.remove("open");
@@ -169,7 +190,7 @@ $("#modal").onclick=e=>{if(e.target.id==="modal")close()};
 $("#list").onclick=e=>{const b=e.target.closest(".sale");if(b)openForm(+b.dataset.id)};
 document.querySelectorAll("#modal input,#modal select").forEach(i=>i.addEventListener("input",()=>{calc();$("#track").classList.toggle("hide",!$("#suivi").value)}));
 // Automatisation : le type de pièce déjà connu pré-remplit le prix d'achat et le port de la dernière vente identique
-$("#piece").addEventListener("change",()=>{if(editId)return;const p=$("#piece").value.trim().toLowerCase();const l=[...S.sales].reverse().find(s=>s.piece.toLowerCase()===p);if(l){if(!$("#achat").value)$("#achat").value=l.achat;if(!$("#port").value)$("#port").value=l.port;calc()}});
+$("#piece").addEventListener("change",()=>{if(editId)return;const p=$("#piece").value.trim().toLowerCase();const l=[...S.sales].reverse().find(s=>s.piece.toLowerCase()===p);if(l){if(!$("#achat").value)auto($("#achat"),l.achat);if(!$("#port").value)auto($("#port"),l.port);calc()}});
 // Un site ou une qualité choisis à la main ne sont plus remplacés par ceux de la pièce du stock
 [$("#site"),qualitySelect].forEach(e=>e.addEventListener("change",()=>e.dataset.touched="1"));
 // Automatisation : le suivi ouvre le site de suivi
@@ -179,7 +200,7 @@ $("#save").onclick=()=>{const s=cur();if(!s.piece&&!s.vente){toast("Ajoute au mo
 $("#del").onclick=()=>{if(confirm("Supprimer cette vente ?")){sync("dropSale",editId);S.sales=S.sales.filter(x=>x.id!==editId);close();renderAll();toast("Supprimé")}};
 $("#q").oninput=renderList;$("#fs").onchange=renderList;
 [["fe","eBay"],["fl","LBC"],["ff","Facebook"]].forEach(([id,k])=>{$("#"+id).oninput=e=>{S.fees[k]=n(e.target.value);sync("pushMeta");renderAll()}});
-document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));["ventes","stock","bilan"].forEach(t=>$("#v-"+t).classList.toggle("hide",t!==b.dataset.t));$("#add").classList.toggle("hide",b.dataset.t!=="ventes");window.scrollTo(0,0)});
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));["ventes","stock","bilan","compte"].forEach(t=>$("#v-"+t).classList.toggle("hide",t!==b.dataset.t));$("#add").classList.toggle("hide",b.dataset.t!=="ventes");window.scrollTo(0,0)});
 $("#xcsv").onclick=async()=>{
   const button=$("#xcsv");
   button.disabled=true;
@@ -229,20 +250,14 @@ $("#paste-backup").onclick=()=>{
 };
 $("#theme").onclick=()=>{const d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;d.dataset.theme=dark?"light":"dark";$("#theme").textContent=dark?"☾":"☀"};
 function renderAll(){renderList();renderBilan();renderStock()}
-function init(){$("#fe").value=S.fees.eBay;$("#fl").value=S.fees.LBC;$("#ff").value=S.fees.Facebook;$("#rnd").value=String(S.round||0);renderAll()}
+function init(){$("#fe").value=S.fees.eBay;$("#fl").value=S.fees.LBC;$("#ff").value=S.fees.Facebook;renderAll()}
 // Automatisation : un numéro de suivi saisi passe le colis en « Expédié »
 $("#suivi").addEventListener("input",()=>{if($("#statut").value==="À expédier"&&$("#suivi").value.trim())$("#statut").value="Expédié"});
 // Bilan détaillé avec filtre de période
 let per="all";
-let lastF="",lastP="";
-// Le port réel saisi préremplit les FDP facturés, arrondis selon le réglage du Bilan
-$("#port").addEventListener("input",()=>{const f=$("#fdp"),st=n(S.round);if(st>0&&(!f.value||f.value===lastP)){const v=Math.ceil(n($("#port").value)/st-1e-9)*st;f.value=v>0?v.toFixed(2):"";lastP=f.value}calc()});
 // Ports habituels : les 4 montants les plus utilisés, en un clic
 function fillChips(){const c={};S.sales.forEach(s=>{if(s.port>0)c[s.port]=(c[s.port]||0)+1});$("#chips").innerHTML=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([v])=>`<button type="button" class="btn g" data-v="${esc(v)}" style="padding:6px 12px">${eur(+v)}</button>`).join("")}
 $("#chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("#port").value=b.dataset.v;$("#port").dispatchEvent(new Event("input"))};
-$("#rnd").onchange=e=>{S.round=n(e.target.value);sync("pushMeta")};
-// Le port réel se préremplit avec les FDP facturés, tant qu’il n’a pas été modifié à la main
-$("#fdp").addEventListener("input",()=>{const p=$("#port");if(!p.value||p.value===lastF)p.value=$("#fdp").value;lastF=$("#fdp").value;calc()});
 // Stock : achats de pièces (à l’unité ou en lot), reliés aux ventes
 const rem=k=>k.qte-S.sales.filter(s=>s.stk===k.id).reduce((a,s)=>a+(s.qte||1),0);
 function fillStk(c){$("#stk").innerHTML=`<option value="">Aucun</option>`+S.stock.filter(k=>rem(k)>0||k.id===c).map(k=>`<option value="${esc(k.id)}">${esc(k.piece)}${k.quality?" · "+esc(k.quality):""} · ${Math.max(0,rem(k))} restante${rem(k)>1?"s":""}</option>`).join("");$("#stk").value=c||""}
@@ -263,11 +278,28 @@ $("#slist").onclick=e=>{const b=e.target.closest(".sale");if(b)openStock(+b.data
 function saveStock(){const k={id:sid||Date.now(),date:$("#sdate").value||today(),piece:$("#spiece").value.trim(),qte:Math.max(1,parseInt($("#sqte").value)||1),prix:n($("#sprix").value),mixed:$("#smix").checked,quality:$("#squality").value,site:$("#ssite").value};if(!k.piece){toast("Ajoute une désignation");return null}if(!window.carnetValidate.isValidStock(k)){toast("Saisie invalide : vérifie le prix, la date et la longueur de la désignation");return null}const i=S.stock.findIndex(x=>x.id===k.id);i>=0?S.stock[i]=k:S.stock.push(k);sync("pushStock",k);$("#smodal").classList.remove("open");renderAll();return k}
 $("#ssave").onclick=()=>{if(saveStock())toast("Enregistré")};
 // Vendre une pièce du stock : enregistre la fiche (modifications comprises), puis ouvre une vente pré-remplie
-$("#ssell").onclick=()=>{const k=saveStock();if(!k)return;if(rem(k)<=0){toast("Plus de pièce en stock pour cet achat");return}openForm();$("#stk").value=k.id;lotCalc()};
+$("#ssell").onclick=()=>{const k=saveStock();if(!k)return;if(rem(k)<=0){toast("Plus de pièce en stock pour cet achat");return}openForm();pickStk(k.id)};
 $("#sdel").onclick=()=>{if(confirm("Supprimer cet achat ?")){sync("dropStock",sid);S.stock=S.stock.filter(x=>x.id!==sid);$("#smodal").classList.remove("open");renderAll()}};
+// Pré-remplissage visible : un champ rempli automatiquement est teinté (« auto ») jusqu’à ce que tu le modifies
+const auto=(el,v)=>{el.value=v;el.closest("div").classList.add("is-auto")};
+document.querySelectorAll("#modal input,#modal select").forEach(i=>i.addEventListener("input",()=>i.closest("div").classList.remove("is-auto")));
+// Pièce du stock : recherche, choix, résumé
+let pOpen=false;
+const stkLabel=k=>k?k.piece+(k.quality?" · "+k.quality:""):"";
+const fold=t=>String(t).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+function stkSearch(){const q=fold($("#stkq").value.trim()),c=+$("#stk").value;const L=S.stock.filter(k=>(rem(k)>0||k.id===c)&&(!q||fold(k.piece+" "+(k.quality||"")).includes(q))).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
+  $("#stkres").innerHTML=L.length?L.map(k=>`<button type="button" data-k="${esc(k.id)}">${esc(stkLabel(k))}<small>${Math.max(0,rem(k))} restante${rem(k)>1?"s":""} · ${eur(k.prix/k.qte)} la pièce · acheté le ${fd(k.date)}</small></button>`).join(""):`<div class="sub">Aucune pièce en stock ne correspond.</div>`;$("#stkres").classList.remove("hide")}
+function stkShow(id){const k=S.stock.find(x=>x.id===+id);$("#stkq").value=stkLabel(k);$("#stkx").classList.toggle("hide",!k);$("#stkres").classList.add("hide");pOpen=!k;psum()}
+function psum(){const on=!!$("#stk").value&&!pOpen,q=Math.max(1,parseInt($("#qte").value)||1);$("#psum").classList.toggle("hide",!on);$("#pfields").classList.toggle("hide",on);if(on)$("#psumt").textContent=[$("#piece").value||"Sans nom",qualitySelect.value,q+" pièce"+(q>1?"s":""),"achat "+eur(n($("#achat").value))].filter(Boolean).join(" · ")}
+function pickStk(id){$("#stk").value=id;stkShow(id);lotCalc();if(!$("#vente").value)$("#vente").focus()}
+$("#stkq").addEventListener("input",stkSearch);$("#stkq").addEventListener("focus",stkSearch);
+$("#stkres").onclick=e=>{const b=e.target.closest("[data-k]");if(b)pickStk(+b.dataset.k)};
+$("#stkx").onclick=()=>{$("#stk").value="";stkShow("");lotCalc()};
+$("#pedit").onclick=()=>{pOpen=true;psum()};
+$("#modal").addEventListener("click",e=>{if(!e.target.closest("#stkq,#stkres"))$("#stkres").classList.add("hide")});
 // Achat en lot : le prix d’achat de la vente se calcule seul (prix du lot ÷ nb de pièces × pièces vendues)
-const lotCalc=()=>{const kk=S.stock.find(x=>x.id===+$("#stk").value),p=n($("#lotp").value),k=parseInt($("#lotn").value)||0,q=Math.max(1,parseInt($("#qte").value)||1),u=kk?kk.prix/kk.qte:p>0&&k>0?p/k:0;if(!u){$("#lotc").textContent="";return}$("#achat").value=(u*q).toFixed(2);$("#lotc").textContent="Coût par pièce : "+eur(u)+" · achat de cette vente : "+eur(u*q);if(kk){if(!$("#piece").value&&!kk.mixed)$("#piece").value=kk.piece;if(!editId&&kk.quality&&!qualitySelect.dataset.touched)qualitySelect.value=kk.quality;if(!editId&&kk.site&&!$("#site").dataset.touched)$("#site").value=kk.site;if(kk.mixed)$("#lotc").textContent+=" (coût moyen du lot : ajuste le prix d’achat si besoin)"}calc()};
-["lotp","lotn","qte","stk"].forEach(i=>$("#"+i).addEventListener("input",lotCalc));
+const lotCalc=()=>{const kk=S.stock.find(x=>x.id===+$("#stk").value);if(!kk){$("#lotc").textContent="";calc();return}const q=Math.max(1,parseInt($("#qte").value)||1),u=kk.prix/kk.qte;auto($("#achat"),(u*q).toFixed(2));$("#lotc").textContent="Coût par pièce : "+eur(u)+" · achat de cette vente : "+eur(u*q)+(kk.mixed?" (coût moyen du lot : ajuste le prix d’achat si besoin)":"");if(!$("#piece").value&&!kk.mixed)auto($("#piece"),kk.piece);if(!editId&&kk.quality&&!qualitySelect.dataset.touched)auto(qualitySelect,kk.quality);if(!editId&&kk.site&&!$("#site").dataset.touched)auto($("#site"),kk.site);calc()};
+["qte","stk"].forEach(i=>$("#"+i).addEventListener("input",lotCalc));
 // Bilan : graphique d’évolution (semaine, mois, année), en SVG sans bibliothèque
 let gran="month",met="pf",evo=[],evoSel=-1,evoN=0;
 const MOIS=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];

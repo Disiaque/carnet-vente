@@ -1,6 +1,6 @@
 # Carnet de ventes
 
-Application web mobile (iPhone et PC) pour suivre des ventes de pièces de monnaie sur eBay, Leboncoin et Facebook. Elle couvre les ventes, le bénéfice net (commissions, port, virements), le stock acheté en lots (une pièce du stock pré-remplit la vente), un bilan détaillé avec graphiques d’évolution, l'export Excel et les sauvegardes JSON.
+Application web mobile (iPhone et PC) pour suivre des ventes de pièces de monnaie sur eBay, Leboncoin et Facebook. Elle couvre les ventes, le bénéfice net (commissions, port, virements), le stock acheté en lots (une pièce du stock pré-remplit la vente), un bilan détaillé avec graphiques d’évolution, et un onglet Compte (réglages, export Excel, sauvegardes JSON, déconnexion).
 
 - **Frontend** : HTML/CSS/JS vanilla, sans étape de build (`public/`)
 - **API** : [Hono](https://hono.dev) (`src/`), comptes multiples gérés par un admin
@@ -23,7 +23,7 @@ Connecte-toi avec le compte admin : tu arrives sur `/admin.html`, où tu ajoutes
 
 La base `data/carnet.db` est créée et migrée automatiquement au démarrage.
 
-Pour reprendre tes données existantes, exporte la sauvegarde JSON depuis l'ancienne version (onglet **Bilan**, puis **Télécharger une sauvegarde**), connecte-toi avec ton compte vendeur et utilise **Restaurer un fichier**. **Fais cet export avant d'ouvrir la nouvelle version** : elle efface au chargement le carnet gardé dans le navigateur.
+Pour reprendre tes données existantes, exporte la sauvegarde JSON depuis l'ancienne version (onglet **Bilan** de l'ancienne version, **Compte** depuis la v0.6, puis **Télécharger une sauvegarde**), connecte-toi avec ton compte vendeur et utilise **Restaurer un fichier**. **Fais cet export avant d'ouvrir la nouvelle version** : elle efface au chargement le carnet gardé dans le navigateur.
 
 ## Commandes
 
