@@ -1,6 +1,6 @@
 # Carnet de ventes
 
-Application web mobile (iPhone et PC) pour suivre des ventes de pièces de monnaie sur eBay, Leboncoin et Facebook. Elle couvre les ventes, le bénéfice net (commissions, port, virements), le stock acheté en lots (une pièce du stock pré-remplit la vente), un bilan détaillé avec graphiques d’évolution, l'export Excel et les sauvegardes JSON.
+Application web mobile (iPhone et PC) pour suivre des ventes de pièces de monnaie sur eBay, Leboncoin et Facebook. Elle couvre les ventes, le bénéfice net (commissions, port, virements), le stock acheté en lots (une pièce du stock pré-remplit la vente), un bilan détaillé avec graphiques d’évolution, et un onglet Compte (réglages, export Excel, sauvegardes JSON, déconnexion).
 
 - **Frontend** : HTML/CSS/JS vanilla, sans étape de build (`public/`)
 - **API** : [Hono](https://hono.dev) (`src/`), comptes multiples gérés par un admin
@@ -50,7 +50,7 @@ Pour reprendre tes données existantes, exporte la sauvegarde JSON depuis l'anci
 
 ## Où vivent les données
 
-Le carnet vit uniquement sur le serveur, chiffré ([ADR-0015](projet/decisions/ADR-0015-carnet-uniquement-sur-le-serveur.md)). Le navigateur ne garde que la clé de chiffrement, effacée à la déconnexion. Chaque modification est envoyée tout de suite ; sans réseau, l'app affiche « Pas de connexion » et reprend au retour du réseau. Une sauvegarde JSON (onglet **Bilan**) reste le moyen de garder une copie chez soi.
+Le carnet vit uniquement sur le serveur, chiffré ([ADR-0015](projet/decisions/ADR-0015-carnet-uniquement-sur-le-serveur.md)). Le navigateur ne garde que la clé de chiffrement, effacée à la déconnexion. Chaque modification est envoyée tout de suite ; sans réseau, l'app affiche « Pas de connexion » et reprend au retour du réseau. Une sauvegarde JSON (onglet **Compte**) reste le moyen de garder une copie chez soi.
 
 ## Déploiement (Vercel)
 

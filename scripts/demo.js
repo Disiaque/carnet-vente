@@ -106,8 +106,8 @@ while (sales.length < 150) {
     ref = '';
   }
   const port = pick(PORTS);
-  const fdp = cents(Math.ceil(port * 2) / 2);
-  const vente = cents(base[3] * qte * between(0.7, 1.25) + fdp);
+  const shipping = cents(Math.ceil(port * 2) / 2); // port facturé, inclus dans le prix
+  const vente = cents(base[3] * qte * between(0.7, 1.25) + shipping);
   const age = (Date.parse(END) - Date.parse(date)) / 864e5;
   const statut = age > 10 ? 'Livré' : age > 3 ? 'Expédié' : pick(['À expédier', 'Expédié']);
   const virmt = site === 'eBay' && age > 5 && rnd() < 0.9 ? cents(vente * between(0.86, 0.93)) : '';
@@ -125,7 +125,6 @@ while (sales.length < 150) {
     vente,
     statut,
     virmt,
-    fdp,
     stk: ref,
     lot: qte > 1 ? '1' : '0',
     qte,
@@ -138,7 +137,6 @@ const data = {
   notes: '',
   fees: FEES,
   lastCountry: 'France',
-  round: 0.5,
 };
 const text = JSON.stringify({ format: 'carnet-ventes', version: 1, data }, null, 2);
 readBackup(text); // lève une erreur si une ligne ne respecte pas les règles de l'app

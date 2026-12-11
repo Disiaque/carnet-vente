@@ -277,7 +277,6 @@ async function pull() {
   ready = true;
   $('#omodal').classList.remove('open');
   $('#compte').classList.remove('hide');
-  $('#logout').classList.remove('hide');
   statusFromQueue();
 }
 
@@ -308,7 +307,8 @@ function showLogin() {
   $('#oretry').classList.add('hide'); // pas de relance automatique sous la connexion
   carnet().applyState(validate.normalizeState({ sales: [] }));
   $('#compte').classList.add('hide');
-  $('#logout').classList.add('hide');
+  // Une fiche ouverte ne doit pas survivre à la session (ni être enregistrée dans un autre compte).
+  document.querySelectorAll('#modal, #smodal').forEach((m) => m.classList.remove('open'));
   forget();
   openLogin();
 }

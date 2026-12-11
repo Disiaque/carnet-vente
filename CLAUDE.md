@@ -18,6 +18,7 @@ The full list is in README.md. What matters when coding:
 - **No build step.** `public/` is served as-is, locally by `server.js` (`@hono/node-server` serveStatic) and on Vercel as the static output dir. Don't introduce a bundler or `import` npm packages from `public/`.
 - **`public/index.html`** is the original app: dense, minified-looking inline script with one-letter helpers. It is excluded from Prettier and ESLint on purpose, like the compact `public/exports.js` (Excel export); make surgical edits there.
   - State is one global `S = {sales, stock, notes, fees, lastCountry, round}`, held in memory only.
+  - `notes`, `round` and a sale's `fdp` are legacy: kept in the data for compatibility, with no UI.
   - Renderers (`renderList`, `renderStock`, `renderBilan`) rebuild their DOM from `S`.
   - Profit is `net(s) − achat − port`. `net` is `virmt` if a payout was recorded, otherwise `vente` minus the site fee %.
 - **Sync layer.** Every mutation in index.html calls `sync("pushSale"|"dropSale"|"pushStock"|"dropStock"|"pushMeta"|"importAll", …)`. When you add a new mutation path, add the matching `sync(...)` call or the change is lost at the next reload.
