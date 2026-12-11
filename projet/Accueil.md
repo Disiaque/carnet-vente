@@ -8,7 +8,7 @@ tags: [accueil]
 
 - Version courante : **v0.5.0** — serveur local, API et base SQLite, synchro iPhone ↔ PC.
 - Code : [Disiaque/carnet-vente](https://github.com/Disiaque/carnet-vente) (privé, CI verte), voir [[ADR-0016-compte-github-disiaque]].
-- Prochain jalon : v0.6, comptes, chiffrement et carnet uniquement sur le serveur (branche `feat/multi-utilisateurs`), PWA puis déploiement Vercel (voir [[Roadmap]]).
+- Prochain jalon : v0.6. Les comptes, le chiffrement et le carnet sur le serveur sont en production sur Vercel depuis le 2026-12-11. Restent la validation avec les données réelles, le tag et la PWA (voir [[Roadmap]]).
 - Travail en cours et à faire : [[Tâches]].
 
 ## Navigation

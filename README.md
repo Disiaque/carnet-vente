@@ -23,7 +23,7 @@ Connecte-toi avec le compte admin : tu arrives sur `/admin.html`, où tu ajoutes
 
 La base `data/carnet.db` est créée et migrée automatiquement au démarrage.
 
-Pour reprendre tes données existantes, exporte la sauvegarde JSON depuis l'ancienne version (onglet **Bilan** de l'ancienne version, **Compte** depuis la v0.6, puis **Télécharger une sauvegarde**), connecte-toi avec ton compte vendeur et utilise **Restaurer un fichier**. **Fais cet export avant d'ouvrir la nouvelle version** : elle efface au chargement le carnet gardé dans le navigateur.
+Pour reprendre tes données existantes, exporte la sauvegarde JSON depuis l'ancienne version (onglet **Bilan**, puis **Télécharger une sauvegarde**), connecte-toi avec ton compte vendeur et utilise **Restaurer un fichier**. **Fais cet export avant d'ouvrir la nouvelle version** : elle efface au chargement le carnet gardé dans le navigateur.
 
 ## Commandes
 
@@ -50,7 +50,7 @@ Pour reprendre tes données existantes, exporte la sauvegarde JSON depuis l'anci
 
 ## Où vivent les données
 
-Le carnet vit uniquement sur le serveur, chiffré ([ADR-0015](projet/decisions/ADR-0015-carnet-uniquement-sur-le-serveur.md)). Le navigateur ne garde que la clé de chiffrement, effacée à la déconnexion. Chaque modification est envoyée tout de suite ; sans réseau, l'app affiche « Pas de connexion » et reprend au retour du réseau. Une sauvegarde JSON (onglet **Bilan**) reste le moyen de garder une copie chez soi.
+Le carnet vit uniquement sur le serveur, chiffré ([ADR-0015](projet/decisions/ADR-0015-carnet-uniquement-sur-le-serveur.md)). Le navigateur ne garde que la clé de chiffrement, effacée à la déconnexion. Chaque modification est envoyée tout de suite ; sans réseau, l'app affiche « Pas de connexion » et reprend au retour du réseau. Une sauvegarde JSON (onglet **Compte**) reste le moyen de garder une copie chez soi.
 
 ## Déploiement (Vercel)
 
